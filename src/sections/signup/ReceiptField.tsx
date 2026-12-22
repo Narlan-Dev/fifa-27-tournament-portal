@@ -2,7 +2,8 @@ import { ChangeEvent, useCallback, useState } from 'react';
 
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { MAX_RECEIPT_BYTES, RECEIPT_TYPES } from 'constants/receipts';
+import { RECEIPT_TYPES } from 'constants/receipts';
+import { useReceiptMaxSize } from 'framework/rest/signup';
 import { prepareReceipt } from 'utils/receipt-image';
 
 export const RECEIPT_INPUT_ID = 'signup-receipt';
@@ -15,6 +16,7 @@ interface ReceiptFieldProps {
 
 export default function ReceiptField({ receipt, isMissing, onChange }: ReceiptFieldProps) {
   const { formatMessage } = useIntl();
+  const maxSizeMB = useReceiptMaxSize();
   const [rejected, setRejected] = useState<string | null>(null);
   // The temporary address lives as long as the image on screen.
   const showPreview = useCallback(
@@ -34,7 +36,7 @@ export default function ReceiptField({ receipt, isMissing, onChange }: ReceiptFi
     const prepared = await prepareReceipt(file);
     let problem: string | null = null;
     if (!(RECEIPT_TYPES as readonly string[]).includes(prepared.type)) problem = 'signup.receipt.type';
-    else if (prepared.size > MAX_RECEIPT_BYTES) problem = 'signup.receipt.tooLarge';
+    else if (prepared.size > maxSizeMB * 1024 * 1024) problem = 'signup.receipt.tooLarge';
     setRejected(problem);
     onChange(problem ? null : prepared);
   };
@@ -61,7 +63,7 @@ export default function ReceiptField({ receipt, isMissing, onChange }: ReceiptFi
         </span>
       </div>
       <p id="signup-receipt-help" className={error ? 'field-error' : 'field-help'} aria-live="polite">
-        <FormattedMessage id={error ?? (receipt ? 'signup.receipt.ready' : 'signup.receipt.help')} />
+        <FormattedMessage id={error ?? (receipt ? 'signup.receipt.ready' : 'signup.receipt.help')} values={{ size: maxSizeMB }} />
       </p>
       {receipt?.type.startsWith('image/') && (
         <img ref={showPreview} className="receipt-preview" alt={formatMessage({ id: 'signup.receipt.previewAlt' })} />

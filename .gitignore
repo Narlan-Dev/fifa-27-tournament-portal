@@ -16,7 +16,6 @@ dist-server
 # environment and secrets (never commit)
 .env
 .env.*
-!.env.emulator
 *firebase-adminsdk*.json
 serviceAccount*.json
 

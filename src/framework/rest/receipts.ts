@@ -36,6 +36,7 @@ async function call(url: string, init: RequestInit): Promise<Response> {
 const asOrganizer = async (): Promise<HeadersInit> => ({ Authorization: `Bearer ${await getAuthToken()}` });
 
 export const receiptsApi = {
+  maxSizeMB: async () => ((await (await call(`${import.meta.env.BASE_URL}api/limits`, {})).json()) as { maxSizeMB: number }).maxSizeMB,
   upload: async (id: string, file: Blob) => {
     const response = await call(urlOf(id), { method: 'POST', body: file, headers: { 'Content-Type': file.type } });
     return ((await response.json()) as { contentType: string }).contentType;

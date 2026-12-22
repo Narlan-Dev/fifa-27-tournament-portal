@@ -9,6 +9,7 @@ import { ENTRY_FEE_CENTS } from 'constants/prizes';
 import { buildPixPayload, PixConfig } from 'domain/pix';
 import { registrationCode } from 'domain/registration';
 import { ReceiptError } from 'framework/rest/receipts';
+import { useReceiptMaxSize } from 'framework/rest/signup';
 import { formatMoney } from 'utils/format';
 import { richText } from 'utils/rich-text';
 import ReceiptField, { RECEIPT_INPUT_ID } from './ReceiptField';
@@ -38,6 +39,7 @@ export default function PaymentStep({ id, name, pix, receipt, onReceipt, isSendi
   const { formatMessage } = useIntl();
   const [copied, setCopied] = useState(false);
   const [missing, setMissing] = useState(false);
+  const maxSizeMB = useReceiptMaxSize();
   const code = registrationCode(id);
   const payload = buildPixPayload({ ...pix, amountCents: ENTRY_FEE_CENTS, txid: code });
   const amount = formatMoney(ENTRY_FEE_CENTS);
@@ -115,7 +117,10 @@ export default function PaymentStep({ id, name, pix, receipt, onReceipt, isSendi
 
       {error && (
         <p className="form-error" role="alert">
-          <FormattedMessage id={(error instanceof ReceiptError && SEND_ERRORS[error.code]) || 'signup.error.send'} />
+          <FormattedMessage
+            id={(error instanceof ReceiptError && SEND_ERRORS[error.code]) || 'signup.error.send'}
+            values={{ size: maxSizeMB }}
+          />
         </p>
       )}
 

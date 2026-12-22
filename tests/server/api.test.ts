@@ -2,8 +2,8 @@ import { createServer, IncomingMessage, Server, ServerResponse } from 'node:http
 import { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { MAX_RECEIPT_BYTES } from '../../src/constants/receipts';
 import { ApiDependencies, createApiHandler } from '../../server/app';
+import { createApiFromEnv } from '../../server/config';
 import { createDatabase, Database } from '../../server/database';
 import { createRateLimiter } from '../../server/rate-limit';
 import { detectReceiptType } from '../../server/receipts/file-type';
@@ -67,10 +67,18 @@ describe('upload', () => {
     expect(await codeOf(response)).toEqual([415, 'unsupported-type']);
   });
 
-  it('refuses files over the limit', async () => {
-    const api = await start();
-    const huge = Buffer.concat([JPEG, Buffer.alloc(MAX_RECEIPT_BYTES)]);
+  it('refuses files over the configured limit', async () => {
+    const api = await start({ maxSizeMB: 1 });
+    const huge = Buffer.concat([JPEG, Buffer.alloc(1024 * 1024)]);
     expect((await api.upload(huge)).status).toBe(413);
+  });
+
+  it('takes the limit from ATTACHMENT_MAX_SIZE_MB, within a ceiling', async () => {
+    const limitFor = async (ATTACHMENT_MAX_SIZE_MB?: string) => {
+      const url = await listen(createApiFromEnv({ FIREBASE_DATABASE_URL: 'https://example.invalid', ATTACHMENT_MAX_SIZE_MB }));
+      return ((await (await fetch(`${url}/limits`)).json()) as { maxSizeMB: number }).maxSizeMB;
+    };
+    expect(await Promise.all(['8', undefined, '', 'muito', '500'].map(limitFor))).toEqual([8, 10, 10, 10, 20]);
   });
 
   it('limits how many one client, and everyone together, can send', async () => {

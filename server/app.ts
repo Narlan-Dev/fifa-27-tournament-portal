@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-import { MAX_RECEIPT_BYTES } from '../src/constants/receipts.ts';
+import { DEFAULT_RECEIPT_MAX_SIZE_MB } from '../src/constants/receipts.ts';
 import type { Database } from './database.ts';
 import { createRateLimiter } from './rate-limit.ts';
 import { detectReceiptType } from './receipts/file-type.ts';
@@ -12,6 +12,7 @@ export interface ApiDependencies {
   /** Null while R2 is not configured. */
   storage: ReceiptStorage | null;
   memory?: ReturnType<typeof createMemoryStorage>;
+  maxSizeMB?: number;
   uploadsPerClient?: number;
   uploadsInTotal?: number;
 }
@@ -34,14 +35,14 @@ function send(response: ServerResponse, status: number, body?: unknown) {
   response.end(body === undefined ? undefined : JSON.stringify(body));
 }
 
-async function readBody(request: IncomingMessage) {
-  if (Number(request.headers['content-length'] ?? 0) > MAX_RECEIPT_BYTES) throw new HttpError(413, 'too-large');
+async function readBody(request: IncomingMessage, maxBytes: number) {
+  if (Number(request.headers['content-length'] ?? 0) > maxBytes) throw new HttpError(413, 'too-large');
 
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of request as AsyncIterable<Buffer>) {
     size += chunk.length;
-    if (size > MAX_RECEIPT_BYTES) throw new HttpError(413, 'too-large');
+    if (size > maxBytes) throw new HttpError(413, 'too-large');
     chunks.push(chunk);
   }
   return Buffer.concat(chunks);
@@ -51,7 +52,14 @@ async function readBody(request: IncomingMessage) {
 const clientOf = (request: IncomingMessage) => String(request.headers['x-real-ip'] ?? request.socket.remoteAddress);
 
 /** Request handler for /api (the prefix is already removed by nginx or by the dev server). */
-export function createApiHandler({ database, storage, memory, uploadsPerClient = 20, uploadsInTotal = 200 }: ApiDependencies) {
+export function createApiHandler({
+  database,
+  storage,
+  memory,
+  maxSizeMB = DEFAULT_RECEIPT_MAX_SIZE_MB,
+  uploadsPerClient = 20,
+  uploadsInTotal = 200
+}: ApiDependencies) {
   const allowClient = createRateLimiter(uploadsPerClient, 10 * 60_000);
   const allowTotal = createRateLimiter(uploadsInTotal, 60 * 60_000);
 
@@ -73,7 +81,7 @@ export function createApiHandler({ database, storage, memory, uploadsPerClient =
     // Once the registration is sent its receipt can no longer be replaced.
     if (await database.registrationExists(id)) throw new HttpError(409, 'already-registered');
 
-    const body = await readBody(request);
+    const body = await readBody(request, maxSizeMB * 1024 * 1024);
     const contentType = detectReceiptType(body);
     if (!contentType) throw new HttpError(415, 'unsupported-type');
 
@@ -84,6 +92,8 @@ export function createApiHandler({ database, storage, memory, uploadsPerClient =
   async function handle(request: IncomingMessage, response: ServerResponse) {
     const path = (request.url ?? '/').split('?')[0];
     if (request.method === 'GET' && path === '/health') return send(response, 200, { ok: true });
+    // The signup form asks, so the limit is configured in one place only.
+    if (request.method === 'GET' && path === '/limits') return send(response, 200, { maxSizeMB });
 
     const file = request.method === 'GET' && memory?.read(MEMORY_ROUTE.exec(path)?.[1] ?? '');
     if (file) {

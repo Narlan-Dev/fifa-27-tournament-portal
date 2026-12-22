@@ -6,6 +6,11 @@ import { receiptsApi } from './server/vite-plugin.ts';
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
 
+  // Without .env.emulator this mode would silently use the real Firebase configured in .env.
+  if (mode === 'emulator' && env.VITE_APP_FIREBASE_USE_EMULATOR !== 'true') {
+    throw new Error('Falta o .env.emulator. Rode: cp env.emulator.example .env.emulator');
+  }
+
   return {
     base: env.VITE_APP_BASE_NAME || '/',
     server: {

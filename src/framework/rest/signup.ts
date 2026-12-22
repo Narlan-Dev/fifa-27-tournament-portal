@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { DEFAULT_RECEIPT_MAX_SIZE_MB } from 'constants/receipts';
+
 import client from './client';
 import { queryKeys } from './query-keys';
 import { receiptsApi } from './receipts';
@@ -54,6 +56,11 @@ export const useCreateRegistrationMutation = () =>
       }
     }
   });
+
+/** Upload limit in MB, as configured on the server; the default while it is unknown. */
+export const useReceiptMaxSize = () =>
+  useQuery({ queryKey: queryKeys.receiptMaxSize, queryFn: receiptsApi.maxSizeMB, staleTime: Infinity, retry: 1 }).data ??
+  DEFAULT_RECEIPT_MAX_SIZE_MB;
 
 /** Signed link to a receipt (organizer only). Renewed before it expires. */
 export const useReceiptQuery = (id: string) =>

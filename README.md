@@ -29,6 +29,7 @@ yarn install
 ## Rodar sem tocar no Firebase real (sandbox)
 
 ```bash
+cp env.emulator.example .env.emulator   # só na primeira vez
 yarn sandbox
 ```
 
@@ -69,7 +70,7 @@ Enquanto as inscrições estão abertas, qualquer pessoa com o link pode enviar 
 
 ### Comprovantes
 
-Aceita foto ou print (JPEG, PNG, WebP) e PDF, até 5 MB. As fotos são reduzidas no próprio aparelho antes do envio, o que também remove os metadados (como a localização).
+Aceita foto ou print (JPEG, PNG, WebP) e PDF, até 10 MB (`ATTACHMENT_MAX_SIZE_MB`, teto 20). As fotos são reduzidas no próprio aparelho antes do envio, o que também remove os metadados (como a localização).
 
 O comprovante tem dados bancários, por isso o bucket é **privado**: só o organizador, logado, recebe um link que expira em 5 minutos. O arquivo passa pelo serviço em `server/`, porque as chaves do R2 são secretas e não podem ir para o navegador.
 
@@ -241,4 +242,5 @@ docs/             arquitetura, IHC e artes de divulgação
 | Sandbox não sobe | Java ausente ou porta 9000/9099 ocupada |
 | "O envio de comprovantes está indisponível" ou erro 502 em `/api` | serviço parado (`systemctl status fifa-api`) ou variáveis `R2_*` faltando |
 | Envio falha só em produção | chaves ou nome do bucket errados (`journalctl -u fifa-api`) |
+| `AccessDenied` no registro do serviço | o token não vale para esse bucket: em R2 → tokens de API, ele precisa de **Object Read & Write**, incluir `fifa-tournament-receipts` e não bloquear o IP do servidor |
 | Comprovante não aparece para o organizador | nginx antigo (copie a configuração de novo, ela libera o R2 na CSP) |
