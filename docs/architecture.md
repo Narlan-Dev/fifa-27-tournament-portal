@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-Aplicação de página única (React), servida como arquivos estáticos. O navegador fala direto com o Firebase, e a autorização é feita pelas regras do banco. A única exceção são os comprovantes de pagamento: eles passam por um serviço próprio e pequeno ([server/](../server)), porque as chaves do Cloudflare R2 são secretas.
+Aplicação de página única (React), servida como arquivos estáticos. O navegador fala direto com o Firebase, e a autorização é feita pelas regras do banco. A exceção é o envio da inscrição: ele passa por um serviço próprio e pequeno ([server/](../server)), que guarda o comprovante no Cloudflare R2 (as chaves são secretas), aplica limites de envio e só então cria o registro.
 
 ```mermaid
 flowchart LR
@@ -11,7 +11,7 @@ flowchart LR
   H --> F["framework/rest"]
   F -->|REST + SSE| DB[(Realtime Database)]
   F --> A[Firebase Auth]
-  F -->|/api| S[server: comprovantes]
+  F -->|/api| S[server: inscrições e comprovantes]
   S --> R2[(Cloudflare R2, privado)]
   S -->|REST| DB
 ```
@@ -46,10 +46,10 @@ sequenceDiagram
   V->>V: preenche dados e gera o BR Code (sem servidor)
   participant S as Serviço de comprovantes
   V->>V: paga pelo app do banco
-  V->>S: envia o comprovante
+  V->>S: envia nome, telefone e comprovante
   S->>DB: inscrições abertas? id ainda livre?
-  S->>S: confere o tipo pelo conteúdo e grava no R2
-  V->>DB: cria a inscrição "pending"
+  S->>S: limites, tipo pelo conteúdo, grava no R2
+  S->>DB: cria a inscrição "pending" (conta própria do serviço)
   loop a cada 8 s
     V->>DB: lê a própria inscrição
   end
@@ -63,7 +63,7 @@ O PIX é **estático** ([pix.ts](../src/domain/pix.ts), formato BR Code do Banco
 
 As respostas do organizador rodam uma de cada vez, para que duas aprovações seguidas não sobrescrevam a lista.
 
-O comprovante é enviado **antes** da inscrição: assim não existe inscrição sem arquivo por falha no meio do caminho, e, depois que a inscrição existe, o arquivo não pode mais ser trocado. Na remoção a ordem se inverte (primeiro o arquivo). O custo é um possível arquivo órfão no bucket.
+O arquivo e o registro são criados em um único pedido: o arquivo primeiro e, se o registro falhar, ele é apagado. Assim não existe inscrição sem comprovante, nem arquivo que o organizador não veja (salvo queda do serviço no meio, que a regra de expiração do bucket cobre). Depois que a inscrição existe, o arquivo não pode mais ser trocado.
 
 ## Modelo de dados
 
@@ -88,7 +88,8 @@ A tabela de jogos, a classificação, o chaveamento e os prêmios **não são gr
 ## Segurança
 
 - Tudo é negado por padrão; o torneio tem leitura pública e escrita apenas para quem está em `admins`.
-- Visitante só pode **criar** uma inscrição `pending`, e apenas com as inscrições abertas. Não altera nem apaga.
+- Visitante não grava nada no banco. Só a conta do serviço (`services/<uid>`) **cria** inscrições `pending`, e apenas com as inscrições abertas; ela não lê a lista, não altera e não apaga.
+- Contra abuso: 10 tentativas por IP a cada 10 min, 60 inscrições aceitas por hora, 4 envios simultâneos, e limites de requisições e conexões no nginx. Requisição recusada não gasta a cota geral. **Limite conhecido:** muitos IPs enviando pedidos válidos ainda esgotam a cota; nesse caso, feche as inscrições.
 - A lista de inscrições (nomes e telefones) é lida só pelo organizador. Cada visitante lê a sua pelo identificador aleatório de 128 bits, que funciona como senha.
 - A chave PIX é pública para leitura e só o organizador a altera.
 - Criar uma conta no Auth não dá acesso: só `yarn firebase:set-admin` (Admin SDK) inclui alguém em `admins`.
@@ -96,7 +97,7 @@ A tabela de jogos, a classificação, o chaveamento e os prêmios **não são gr
 - Scripts administrativos simulam por padrão e exigem `--apply`; a chave do Admin SDK fica fora do repositório.
 - Comprovantes: bucket privado; só quem está em `admins` recebe o link ou apaga. O serviço repassa o token do organizador ao banco, que valida a assinatura, e por isso não precisa da chave do Admin SDK.
 - O tipo do arquivo é conferido pelos primeiros bytes, não pelo nome; há limite de tamanho e de envios por IP e por hora. Ele não faz antivírus: abra PDFs no leitor do navegador.
-- O serviço roda sem privilégios (systemd), só escuta em `127.0.0.1` e lê os segredos do `.env` (modo 600), carregado pelo systemd.
+- O serviço roda sem privilégios, com um usuário descartável próprio (`DynamicUser`), só escuta em `127.0.0.1` e lê os segredos do `.env` (modo 600), carregado pelo systemd.
 - O nginx envia Content-Security-Policy e demais cabeçalhos ([configuração](../deploy/nginx/fifa.arnexs.com)).
 
 ## Convenções

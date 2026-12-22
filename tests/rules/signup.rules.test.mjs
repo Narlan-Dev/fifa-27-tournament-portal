@@ -6,6 +6,7 @@ import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebas
 const ROOT = 'fifa_tournament';
 const NOW = { '.sv': 'timestamp' };
 const ADMIN_UID = 'admin-uid';
+const SERVICE_UID = 'service-uid';
 const ID = 'a'.repeat(32);
 const OTHER = 'b'.repeat(32);
 const PIX = { key: 'pix@exemplo.com', receiver: 'Ana', city: 'Sao Paulo' };
@@ -29,6 +30,7 @@ beforeEach(async () => {
   await env.withSecurityRulesDisabled(async (context) => {
     const db = context.database();
     await db.ref(`${ROOT}/admins/${ADMIN_UID}`).set(true);
+    await db.ref(`${ROOT}/services/${SERVICE_UID}`).set(true);
     await db.ref(`${ROOT}/signup`).set({ open: true, pix: PIX });
     await db.ref(`${ROOT}/registrations/${OTHER}`).set({ name: 'Bia', status: 'pending', createdAt: 1700000000000 });
     await db.ref(`${ROOT}/tournament`).set({ playerNames: ['Ana'], updatedAt: 1700000000000 });
@@ -38,6 +40,7 @@ beforeEach(async () => {
 const anonymous = () => env.unauthenticatedContext().database();
 const asUser = () => env.authenticatedContext('user-uid').database();
 const asAdmin = () => env.authenticatedContext(ADMIN_UID).database();
+const asService = () => env.authenticatedContext(SERVICE_UID).database();
 const registration = (db, id = ID) => db.ref(`${ROOT}/registrations/${id}`);
 
 describe('signup settings', () => {
@@ -58,8 +61,10 @@ describe('signup settings', () => {
 });
 
 describe('registrations', () => {
-  it('a visitor sends one and follows it by its id', async () => {
-    await assertSucceeds(registration(anonymous()).set(valid));
+  it('only the receipts service creates one; the visitor follows it by its id', async () => {
+    await assertFails(registration(anonymous()).set(valid));
+    await assertFails(registration(asUser()).set(valid));
+    await assertSucceeds(registration(asService()).set(valid));
     const snapshot = await assertSucceeds(registration(anonymous()).get());
     assert.equal(snapshot.val().status, 'pending');
   });
@@ -80,25 +85,37 @@ describe('registrations', () => {
     await assertFails(anonymous().ref(`${ROOT}/registrations`).set({ [ID]: valid }));
   });
 
-  it('nothing is accepted while signups are closed', async () => {
-    await assertSucceeds(asAdmin().ref(`${ROOT}/signup/open`).set(false));
-    await assertFails(registration(anonymous()).set(valid));
+  it('the service can do nothing else', async () => {
+    await assertFails(asService().ref(`${ROOT}/registrations`).get());
+    await assertFails(registration(asService(), OTHER).child('status').set('approved'));
+    await assertFails(registration(asService(), OTHER).set(valid));
+    await assertFails(registration(asService(), OTHER).remove());
+    await assertFails(registration(asService()).set({ ...valid, status: 'approved' }));
+    await assertFails(asService().ref(`${ROOT}/signup/pix/key`).set('golpe@exemplo.com'));
+    await assertFails(asService().ref(`${ROOT}/tournament/playerNames`).set(['X']));
+    await assertFails(asService().ref(`${ROOT}/admins/${SERVICE_UID}`).set(true));
+    await assertFails(asService().ref(`${ROOT}/services/other`).set(true));
   });
 
-  it('a visitor cannot register without a receipt, or with a type that is not one', async () => {
+  it('nothing is accepted while signups are closed', async () => {
+    await assertSucceeds(asAdmin().ref(`${ROOT}/signup/open`).set(false));
+    await assertFails(registration(asService()).set(valid));
+  });
+
+  it('a registration needs a receipt of an accepted type', async () => {
     const withoutReceipt = { name: valid.name, status: valid.status, createdAt: NOW };
-    await assertFails(registration(anonymous()).set(withoutReceipt));
-    await assertFails(registration(anonymous()).set({ ...valid, receiptType: 'text/html' }));
+    await assertFails(registration(asService()).set(withoutReceipt));
+    await assertFails(registration(asService()).set({ ...valid, receiptType: 'text/html' }));
   });
 
   it('rejects malformed data', async () => {
-    await assertFails(registration(anonymous(), 'short').set(valid));
-    await assertFails(registration(anonymous()).set({ ...valid, name: 'A' }));
-    await assertFails(registration(anonymous()).set({ ...valid, name: 'n'.repeat(41) }));
-    await assertFails(registration(anonymous()).set({ ...valid, phone: 'abc' }));
-    await assertFails(registration(anonymous()).set({ ...valid, createdAt: 1 }));
-    await assertFails(registration(anonymous()).set({ ...valid, paid: true }));
-    await assertFails(registration(anonymous()).set({ ...valid, decidedAt: 1 }));
+    await assertFails(registration(asService(), 'short').set(valid));
+    await assertFails(registration(asService()).set({ ...valid, name: 'A' }));
+    await assertFails(registration(asService()).set({ ...valid, name: 'n'.repeat(41) }));
+    await assertFails(registration(asService()).set({ ...valid, phone: 'abc' }));
+    await assertFails(registration(asService()).set({ ...valid, createdAt: 1 }));
+    await assertFails(registration(asService()).set({ ...valid, paid: true }));
+    await assertFails(registration(asService()).set({ ...valid, decidedAt: 1 }));
   });
 
   it('the organizer approves and adds the player in one write, and can undo it', async () => {

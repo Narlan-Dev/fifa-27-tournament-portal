@@ -18,6 +18,10 @@ if (users.length) await auth.deleteUsers(users.map((user) => user.uid));
 const user = await auth.createUser({ ...SANDBOX_LOGIN, emailVerified: true });
 await db.ref(`${ROOT}/admins/${user.uid}`).set(true);
 
+// The account the receipts service uses to create registrations (see server/vite-plugin.ts).
+const service = await auth.createUser({ email: 'servico@exemplo.com', password: 'senha-do-servico' });
+await db.ref(`${ROOT}/services/${service.uid}`).set(true);
+
 const groups = {
   A: ['Thales', 'João', 'Narlan'],
   B: ['Emanuel', 'Duda', 'Jean'],

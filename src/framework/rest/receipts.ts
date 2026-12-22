@@ -19,6 +19,9 @@ export interface ReceiptLink {
 
 const urlOf = (id: string) => `${import.meta.env.BASE_URL}api/receipts/${id}`;
 
+// Answers that may come from nginx, which does not send a code.
+const STATUS_CODES: Record<number, string> = { 413: 'too-large', 429: 'rate-limited', 503: 'busy' };
+
 async function call(url: string, init: RequestInit): Promise<Response> {
   let response: Response;
   try {
@@ -28,7 +31,7 @@ async function call(url: string, init: RequestInit): Promise<Response> {
   }
   if (!response.ok) {
     const data = (await response.json().catch(() => null)) as { error?: string } | null;
-    throw new ReceiptError(data?.error ?? (response.status === 413 ? 'too-large' : 'unknown'), response.status);
+    throw new ReceiptError(data?.error ?? STATUS_CODES[response.status] ?? 'unknown', response.status);
   }
   return response;
 }
@@ -37,9 +40,13 @@ const asOrganizer = async (): Promise<HeadersInit> => ({ Authorization: `Bearer 
 
 export const receiptsApi = {
   maxSizeMB: async () => ((await (await call(`${import.meta.env.BASE_URL}api/limits`, {})).json()) as { maxSizeMB: number }).maxSizeMB,
-  upload: async (id: string, file: Blob) => {
-    const response = await call(urlOf(id), { method: 'POST', body: file, headers: { 'Content-Type': file.type } });
-    return ((await response.json()) as { contentType: string }).contentType;
+  /** The service stores the receipt and creates the registration in one step. */
+  register: async (id: string, { name, phone }: { name: string; phone: string }, file: Blob) => {
+    await call(`${import.meta.env.BASE_URL}api/registrations/${id}`, {
+      method: 'POST',
+      body: file,
+      headers: { 'Content-Type': file.type, 'X-Signup-Name': encodeURIComponent(name), 'X-Signup-Phone': phone }
+    });
   },
   link: async (id: string) => (await (await call(urlOf(id), { headers: await asOrganizer() })).json()) as ReceiptLink,
   remove: async (id: string) => {

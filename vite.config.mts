@@ -14,18 +14,16 @@ export default defineConfig(({ mode }) => {
   return {
     base: env.VITE_APP_BASE_NAME || '/',
     server: {
-      port: Number(env.DEV_SERVER_PORT) || 3000,
-      host: true
-    },
-    preview: {
-      host: true
+      // Only this computer. Use `yarn start --host` to open it on a phone of the same network.
+      port: Number(env.DEV_SERVER_PORT) || 3000
     },
     plugins: [react(), receiptsApi(env)],
     resolve: {
       tsconfigPaths: true
     },
     build: {
-      sourcemap: true,
+      // Maps would publish the source along with the site.
+      sourcemap: false,
       chunkSizeWarningLimit: 1000,
       rolldownOptions: {
         output: {

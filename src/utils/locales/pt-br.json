@@ -301,6 +301,7 @@
   "signup.receipt.required": "Anexe o comprovante do PIX para enviar a inscrição.",
   "signup.receipt.type": "Esse arquivo não serve. Envie uma foto, um print ou um PDF.",
   "signup.receipt.tooLarge": "O arquivo passa de {size} MB. Envie um print do comprovante.",
+  "signup.error.busy": "Muita gente enviando agora. Toque de novo em alguns segundos — você não precisa pagar outra vez.",
   "signup.error.rateLimited": "Muitos envios seguidos. Espere alguns minutos e tente de novo.",
   "signup.error.unavailable": "O envio de comprovantes está indisponível. Avise o organizador — você não precisa pagar outra vez.",
   "receipt.view": "Comprovante",

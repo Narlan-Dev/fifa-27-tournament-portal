@@ -22,14 +22,6 @@ const client = {
   registrations: {
     list: async () => normalizeRegistrations(await HttpClient.get<unknown>(API_ENDPOINTS.REGISTRATIONS)),
     get: async (id: string) => normalizeRegistration(id, await HttpClient.get<unknown>(`${API_ENDPOINTS.REGISTRATIONS}/${id}`)),
-    create: (id: string, { name, phone, receiptType }: { name: string; phone: string; receiptType: string }) =>
-      HttpClient.put(`${API_ENDPOINTS.REGISTRATIONS}/${id}`, {
-        name,
-        ...(phone && { phone }),
-        receiptType,
-        status: 'pending',
-        createdAt: SERVER_TIMESTAMP
-      }),
     remove: (id: string) => HttpClient.delete(`${API_ENDPOINTS.REGISTRATIONS}/${id}`),
     /** Atomic update across registrations and tournament; paths are relative to the app root. */
     decide: (patch: TournamentPatch) => HttpClient.patch(API_ENDPOINTS.ROOT, patch)

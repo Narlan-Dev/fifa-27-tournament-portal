@@ -1,12 +1,12 @@
-# Payment receipts service: nginx forwards /api to it. Install steps are in the README.
+# Payment receipts service: nginx forwards /api to it. Installed once in /etc/systemd/system.
 [Unit]
 Description=FIFA tournament payment receipts service
 After=network-online.target
 Wants=network-online.target
 
 [Service]
-User=www-data
-Group=www-data
+# A throwaway user of its own: the other sites on this machine cannot read the service's keys.
+DynamicUser=yes
 # The project's .env (mode 600): read by systemd before dropping privileges.
 EnvironmentFile=/var/www/fifa.arnexs.com/.env
 Environment=NODE_ENV=production

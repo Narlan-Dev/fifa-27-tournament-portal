@@ -1,5 +1,14 @@
-/** What the API needs to know from the Realtime Database. It has no key of its own: the rules decide. */
+/** What the API needs from the Realtime Database. It has no administrator key: the rules decide. */
+export interface NewRegistration {
+  name: string;
+  /** Digits only; empty when not informed. */
+  phone: string;
+  receiptType: string;
+}
+
 export interface Database {
+  /** Signs in with the service account: the rules let nobody else create one. */
+  createRegistration(id: string, registration: NewRegistration): Promise<void>;
   isSignupOpen(): Promise<boolean>;
   registrationExists(id: string): Promise<boolean>;
   isAdmin(idToken: string): Promise<boolean>;
@@ -19,21 +28,27 @@ function userIdOf(idToken: string): string | null {
   }
 }
 
-export function createDatabase(databaseURL: string, request: typeof fetch = fetch): Database {
-  const read = (path: string, params: Record<string, string> = {}) => {
+export function createDatabase(databaseURL: string, request: typeof fetch = fetch, serviceToken?: () => Promise<string>): Database {
+  const call = (path: string, params: Record<string, string> = {}, init: RequestInit = {}) => {
     const url = new URL(databaseURL);
     url.pathname = `${url.pathname.replace(/\/+$/, '')}${ROOT}${path}.json`;
     Object.entries(params).forEach(([name, value]) => url.searchParams.set(name, value));
-    return request(url, { signal: AbortSignal.timeout(8000) });
+    return request(url, { ...init, signal: AbortSignal.timeout(8000) });
   };
 
   const value = async (path: string) => {
-    const response = await read(path);
+    const response = await call(path);
     if (!response.ok) throw new Error(`database read ${path} failed: HTTP ${response.status}`);
     return (await response.json()) as unknown;
   };
 
   return {
+    async createRegistration(id, { name, phone, receiptType }) {
+      if (!serviceToken) throw new Error('service account not configured');
+      const record = { name, ...(phone && { phone }), receiptType, status: 'pending', createdAt: { '.sv': 'timestamp' } };
+      const response = await call(`/registrations/${id}`, { auth: await serviceToken() }, { method: 'PUT', body: JSON.stringify(record) });
+      if (!response.ok) throw new Error(`registration was not created: HTTP ${response.status}`);
+    },
     isSignupOpen: async () => (await value('/signup/open')) === true,
     registrationExists: async (id) => (await value(`/registrations/${id}/status`)) !== null,
     /**
@@ -43,7 +58,7 @@ export function createDatabase(databaseURL: string, request: typeof fetch = fetc
     async isAdmin(idToken) {
       const uid = userIdOf(idToken);
       if (!uid) return false;
-      const response = await read(`/admins/${uid}`, { auth: idToken });
+      const response = await call(`/admins/${uid}`, { auth: idToken });
       return response.ok && (await response.json()) === true;
     }
   };

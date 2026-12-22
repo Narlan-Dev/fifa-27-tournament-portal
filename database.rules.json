@@ -65,7 +65,7 @@
         ".write": "auth != null && root.child('fifa_tournament').child('admins').child(auth.uid).val() === true",
         "$id": {
           ".read": true,
-          ".write": "!data.exists() && newData.exists() && root.child('fifa_tournament').child('signup').child('open').val() === true && newData.child('receiptType').exists()",
+          ".write": "!data.exists() && newData.exists() && auth != null && root.child('fifa_tournament').child('services').child(auth.uid).val() === true && root.child('fifa_tournament').child('signup').child('open').val() === true && newData.child('receiptType').exists()",
           ".validate": "$id.matches(/^[0-9a-f]{32}$/) && newData.hasChildren(['name', 'status', 'createdAt'])",
           "name": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 40" },
           "phone": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{10,13}$/)" },

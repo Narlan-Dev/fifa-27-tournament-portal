@@ -1,5 +1,9 @@
 # fifa.arnexs.com on the Ubuntu server, following the pattern of the other sites there.
-# certbot adds the 443 listener and the HTTP redirect (see README).
+# certbot adds the 443 listener and the HTTP redirect.
+# Per address: generous for people, too tight for a script. Names are shared by every site on the server.
+limit_req_zone $binary_remote_addr zone=fifa_api:1m rate=60r/m;
+limit_conn_zone $binary_remote_addr zone=fifa_conn:1m;
+
 server {
     listen 80;
     server_name fifa.arnexs.com;
@@ -21,6 +25,11 @@ server {
     # Receipts service (deploy/systemd/fifa-api.service). The prefix /api is stripped.
     location ^~ /api/ {
         client_max_body_size 21m;
+        limit_req zone=fifa_api burst=30 nodelay;
+        limit_req_status 429;
+        limit_conn fifa_conn 6;
+        limit_conn_status 429;
+        client_body_timeout 30s;
         proxy_pass http://127.0.0.1:8787/;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;

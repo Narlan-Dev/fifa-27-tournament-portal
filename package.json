@@ -21,6 +21,7 @@
     "firebase:backup": "node scripts/firebase/backup.mjs",
     "firebase:import-legacy": "node scripts/firebase/import-legacy.mjs",
     "firebase:set-admin": "node scripts/firebase/set-admin.mjs",
+    "firebase:set-service": "node scripts/firebase/set-service.mjs",
     "build:server": "vite build --config vite.server.config.mts"
   },
   "engines": {
@@ -58,7 +59,7 @@
     "prettier": "3.9.10",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.1",
-    "vite": "8.3.5",
+    "vite": "8.3.8",
     "vitest": "^5.1.2"
   },
   "resolutions": {

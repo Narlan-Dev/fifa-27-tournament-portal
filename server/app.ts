@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import { DEFAULT_RECEIPT_MAX_SIZE_MB } from '../src/constants/receipts.ts';
+import { MAX_NAME_LENGTH } from '../src/constants/tournament.ts';
 import type { Database } from './database.ts';
 import { createRateLimiter } from './rate-limit.ts';
 import { detectReceiptType } from './receipts/file-type.ts';
@@ -13,12 +14,17 @@ export interface ApiDependencies {
   storage: ReceiptStorage | null;
   memory?: ReturnType<typeof createMemoryStorage>;
   maxSizeMB?: number;
-  uploadsPerClient?: number;
-  uploadsInTotal?: number;
+  /** Attempts per address in 10 minutes. Family members may share one. */
+  attemptsPerClient?: number;
+  /** Accepted registrations per hour, from everyone together. */
+  registrationsPerHour?: number;
+  /** Uploads held in memory at the same time. */
+  maxConcurrent?: number;
 }
 
 const KEY_PREFIX = 'fifa-tournament/receipts';
 const RECEIPT_ROUTE = /^\/receipts\/([0-9a-f]{32})$/;
+const REGISTRATION_ROUTE = /^\/registrations\/([0-9a-f]{32})$/;
 const MEMORY_ROUTE = /^\/memory\/([0-9a-f]{32})$/;
 
 class HttpError extends Error {
@@ -28,6 +34,20 @@ class HttpError extends Error {
   ) {
     super(code);
   }
+}
+
+// Name and phone travel as headers, never in the address: addresses end up in access logs.
+function readApplicant(request: IncomingMessage) {
+  let name: string;
+  try {
+    name = decodeURIComponent(String(request.headers['x-signup-name'] ?? ''));
+  } catch {
+    throw new HttpError(400, 'invalid-data');
+  }
+  name = name.replace(/\s+/g, ' ').trim();
+  const phone = String(request.headers['x-signup-phone'] ?? '');
+  if (name.length < 2 || name.length > MAX_NAME_LENGTH || !/^(\d{10,13})?$/.test(phone)) throw new HttpError(400, 'invalid-data');
+  return { name, phone };
 }
 
 function send(response: ServerResponse, status: number, body?: unknown) {
@@ -57,11 +77,13 @@ export function createApiHandler({
   storage,
   memory,
   maxSizeMB = DEFAULT_RECEIPT_MAX_SIZE_MB,
-  uploadsPerClient = 20,
-  uploadsInTotal = 200
+  attemptsPerClient = 10,
+  registrationsPerHour = 60,
+  maxConcurrent = 4
 }: ApiDependencies) {
-  const allowClient = createRateLimiter(uploadsPerClient, 10 * 60_000);
-  const allowTotal = createRateLimiter(uploadsInTotal, 60 * 60_000);
+  const perClient = createRateLimiter(attemptsPerClient, 10 * 60_000);
+  const accepted = createRateLimiter(registrationsPerHour, 60 * 60_000);
+  const inProgress = new Set<string>();
 
   async function requireAdmin(request: IncomingMessage) {
     const token = /^Bearer (.+)$/.exec(request.headers.authorization ?? '')?.[1];
@@ -74,9 +96,8 @@ export function createApiHandler({
     return storage;
   }
 
-  async function upload(request: IncomingMessage, id: string) {
-    const files = requireStorage();
-    if (!allowClient(clientOf(request)) || !allowTotal('all')) throw new HttpError(429, 'rate-limited');
+  async function store(request: IncomingMessage, id: string, files: ReceiptStorage) {
+    const applicant = readApplicant(request);
     if (!(await database.isSignupOpen())) throw new HttpError(403, 'signup-closed');
     // Once the registration is sent its receipt can no longer be replaced.
     if (await database.registrationExists(id)) throw new HttpError(409, 'already-registered');
@@ -84,9 +105,34 @@ export function createApiHandler({
     const body = await readBody(request, maxSizeMB * 1024 * 1024);
     const contentType = detectReceiptType(body);
     if (!contentType) throw new HttpError(415, 'unsupported-type');
+    // Counted only now: refused requests must not use up everybody's quota.
+    if (!accepted.allow('all')) throw new HttpError(429, 'rate-limited');
 
-    await files.upload(`${KEY_PREFIX}/${id}`, body, contentType);
-    return contentType;
+    const key = `${KEY_PREFIX}/${id}`;
+    try {
+      await files.upload(key, body, contentType);
+      await database.createRegistration(id, { ...applicant, receiptType: contentType });
+    } catch (error) {
+      // The answer may have been lost after the record was written.
+      if (await database.registrationExists(id)) return;
+      // No file without a registration: nobody would ever see or delete it.
+      await files.delete(key);
+      accepted.release('all');
+      throw error;
+    }
+  }
+
+  async function register(request: IncomingMessage, id: string) {
+    const files = requireStorage();
+    if (!perClient.allow(clientOf(request))) throw new HttpError(429, 'rate-limited');
+    if (inProgress.size >= maxConcurrent || inProgress.has(id)) throw new HttpError(503, 'busy');
+
+    inProgress.add(id);
+    try {
+      await store(request, id, files);
+    } finally {
+      inProgress.delete(id);
+    }
   }
 
   async function handle(request: IncomingMessage, response: ServerResponse) {
@@ -101,12 +147,17 @@ export function createApiHandler({
       return void response.end(file.body);
     }
 
+    const applicantId = REGISTRATION_ROUTE.exec(path)?.[1];
+    if (applicantId) {
+      if (request.method !== 'POST') throw new HttpError(405, 'method-not-allowed');
+      await register(request, applicantId);
+      return send(response, 201, {});
+    }
+
     const id = RECEIPT_ROUTE.exec(path)?.[1];
     if (!id) throw new HttpError(404, 'not-found');
 
     switch (request.method) {
-      case 'POST':
-        return send(response, 201, { contentType: await upload(request, id) });
       case 'GET': {
         await requireAdmin(request);
         const link = await requireStorage().getInlineLink(`${KEY_PREFIX}/${id}`);

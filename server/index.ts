@@ -1,11 +1,11 @@
 /** Entry point of the service that runs on the Ubuntu server, behind nginx. */
 import { createServer } from 'node:http';
 
-import { createApiFromEnv, missingR2Variables } from './config.ts';
+import { createApiFromEnv, missingR2Variables, missingServiceVariables } from './config.ts';
 
 const { env } = process;
 
-const missing = env.RECEIPTS_STORAGE === 'memory' ? [] : missingR2Variables(env);
+const missing = [...(env.RECEIPTS_STORAGE === 'memory' ? [] : missingR2Variables(env)), ...missingServiceVariables(env)];
 if (missing.length) {
   console.error(`Variáveis não configuradas: ${missing.join(', ')}`);
   process.exit(1);

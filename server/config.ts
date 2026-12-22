@@ -1,6 +1,7 @@
 import { DEFAULT_RECEIPT_MAX_SIZE_MB, RECEIPT_MAX_SIZE_MB_CEILING } from '../src/constants/receipts.ts';
 import { createApiHandler } from './app.ts';
 import { createDatabase } from './database.ts';
+import { createServiceSignIn } from './service-account.ts';
 import { createMemoryStorage } from './storage/memory.ts';
 import { createR2Storage } from './storage/r2.ts';
 
@@ -8,7 +9,10 @@ type Env = Record<string, string | undefined>;
 
 const R2_VARIABLES = ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET_NAME'] as const;
 
+const SERVICE_VARIABLES = ['SIGNUP_SERVICE_EMAIL', 'SIGNUP_SERVICE_PASSWORD', 'VITE_APP_FIREBASE_API_KEY'] as const;
+
 export const missingR2Variables = (env: Env) => R2_VARIABLES.filter((name) => !env[name]);
+export const missingServiceVariables = (env: Env) => SERVICE_VARIABLES.filter((name) => !env[name]);
 
 function maxSizeMB(value: string | undefined) {
   const megabytes = Number(value);
@@ -31,8 +35,17 @@ export function createApiFromEnv(env: Env) {
         endpoint: env.R2_ENDPOINT
       });
 
+  const serviceToken = missingServiceVariables(env).length
+    ? undefined
+    : createServiceSignIn({
+        email: env.SIGNUP_SERVICE_EMAIL!,
+        password: env.SIGNUP_SERVICE_PASSWORD!,
+        apiKey: env.VITE_APP_FIREBASE_API_KEY!,
+        emulatorHost: env.FIREBASE_AUTH_EMULATOR_HOST
+      });
+
   return createApiHandler({
-    database: createDatabase(databaseURL),
+    database: createDatabase(databaseURL, fetch, serviceToken),
     storage: memory ?? r2,
     memory,
     maxSizeMB: maxSizeMB(env.ATTACHMENT_MAX_SIZE_MB)

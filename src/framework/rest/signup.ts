@@ -42,13 +42,12 @@ export interface CreateRegistrationInput {
   receipt: Blob;
 }
 
-/** Sends the receipt first, so a registration never reaches the organizer without one. */
+/** Sent through the service: a registration never reaches the organizer without its receipt. */
 export const useCreateRegistrationMutation = () =>
   useMutation<void, Error, CreateRegistrationInput>({
     mutationFn: async ({ id, name, phone, receipt }) => {
       try {
-        const receiptType = await receiptsApi.upload(id, receipt);
-        await client.registrations.create(id, { name, phone, receiptType });
+        await receiptsApi.register(id, { name, phone }, receipt);
       } catch (error) {
         // A retry after a lost response is refused because the record exists: that is a success.
         if (await client.registrations.get(id).catch(() => null)) return;

@@ -32,7 +32,8 @@ const SEND_ERRORS: Record<string, string> = {
   'unsupported-type': 'signup.receipt.type',
   'rate-limited': 'signup.error.rateLimited',
   'signup-closed': 'signup.closed.text',
-  'storage-unavailable': 'signup.error.unavailable'
+  'storage-unavailable': 'signup.error.unavailable',
+  busy: 'signup.error.busy'
 };
 
 export default function PaymentStep({ id, name, pix, receipt, onReceipt, isSending, error, onBack, onSend }: PaymentStepProps) {
