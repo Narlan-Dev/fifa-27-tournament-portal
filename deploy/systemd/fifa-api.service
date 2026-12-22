@@ -7,10 +7,11 @@ Wants=network-online.target
 [Service]
 User=www-data
 Group=www-data
-# Holds the R2 keys: owned by root, mode 600 (read by systemd before dropping privileges).
-EnvironmentFile=/etc/fifa-api.env
+# The project's .env (mode 600): read by systemd before dropping privileges.
+EnvironmentFile=/var/www/fifa.arnexs.com/.env
 Environment=NODE_ENV=production
-ExecStart=/usr/bin/node /opt/fifa-api/index.mjs
+# Node installed apart, so the system one (used by other apps) is left alone.
+ExecStart=/opt/node24/bin/node /var/www/fifa.arnexs.com/dist-server/index.mjs
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=true

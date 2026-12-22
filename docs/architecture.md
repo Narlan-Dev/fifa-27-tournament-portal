@@ -96,8 +96,8 @@ A tabela de jogos, a classificação, o chaveamento e os prêmios **não são gr
 - Scripts administrativos simulam por padrão e exigem `--apply`; a chave do Admin SDK fica fora do repositório.
 - Comprovantes: bucket privado; só quem está em `admins` recebe o link ou apaga. O serviço repassa o token do organizador ao banco, que valida a assinatura, e por isso não precisa da chave do Admin SDK.
 - O tipo do arquivo é conferido pelos primeiros bytes, não pelo nome; há limite de tamanho e de envios por IP e por hora. Ele não faz antivírus: abra PDFs no leitor do navegador.
-- O serviço roda sem privilégios (systemd), só escuta em `127.0.0.1` e lê os segredos de um arquivo de root.
-- O nginx envia Content-Security-Policy e demais cabeçalhos ([configuração](../deploy/nginx/fifa.arnexs.com.conf)).
+- O serviço roda sem privilégios (systemd), só escuta em `127.0.0.1` e lê os segredos do `.env` (modo 600), carregado pelo systemd.
+- O nginx envia Content-Security-Policy e demais cabeçalhos ([configuração](../deploy/nginx/fifa.arnexs.com)).
 
 ## Convenções
 

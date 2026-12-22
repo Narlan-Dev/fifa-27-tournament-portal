@@ -18,7 +18,7 @@ React 19, TypeScript, Vite, MUI (diálogo e painel lateral), TanStack Query, Rea
 | Node.js | 26 (`.nvmrc`; mínimo 24.12) | tudo |
 | Yarn | 4.18, via Corepack | dependências e scripts |
 | Java (JDK) | 17 (21 recomendado) | emuladores do Firebase (sandbox e testes de regras) |
-| rsync | qualquer | publicação |
+| git | qualquer | publicação |
 
 ```bash
 nvm install && nvm use
@@ -80,7 +80,7 @@ O comprovante tem dados bancários, por isso o bucket é **privado**: só o orga
 
 1. Painel da Cloudflare → R2 → criar o bucket `fifa-tournament-receipts`. **Não** ative acesso público nem domínio no bucket.
 2. R2 → gerenciar tokens de API → criar token com permissão **Object Read & Write**, restrito a esse bucket.
-3. Guarde o *Access Key ID*, o *Secret Access Key* e o *Account ID* (na página inicial do R2). Eles vão para `/etc/fifa-api.env`, no servidor.
+3. Guarde o *Access Key ID*, o *Secret Access Key* e o *Account ID* (na página inicial do R2). Eles vão para o `.env` do servidor.
 
 Depois do torneio, apague os comprovantes (botão "Remover", ou uma regra de ciclo de vida no bucket). Um envio interrompido pode deixar um arquivo sem inscrição; a regra de ciclo de vida também resolve isso.
 
@@ -138,46 +138,44 @@ O Realtime Database do projeto `arnexs` também atende outros apps, e um deploy 
 
 O nginx entrega os arquivos de `dist/` e repassa `/api` para o serviço de comprovantes (`dist-server/`), que só escuta em `127.0.0.1`.
 
+O projeto é clonado em `/var/www/fifa.arnexs.com` e compilado lá. O nginx serve só a pasta `dist/`, então o `.env` não fica exposto. O servidor já atende outros sites: nada abaixo mexe neles.
+
 **Uma vez só**
 
-1. Crie o registro DNS ([Cloudflare](#cloudflare)).
-2. No servidor (o Node precisa estar em `/usr/bin/node`, 24.12 ou mais novo; o do nvm não serve para o serviço):
+1. Na Cloudflare, crie o registro `A` chamado `fifa` com o IP do servidor, com o proxy **desligado** (nuvem cinza). Veja [Cloudflare](#cloudflare) se quiser o proxy.
+2. Clone o projeto:
    ```bash
-   sudo apt update && sudo apt install nginx rsync curl certbot python3-certbot-nginx
-   curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash - && sudo apt install nodejs
-   sudo mkdir -p /var/www/fifa.arnexs.com /opt/fifa-api && sudo chown "$USER": /var/www/fifa.arnexs.com /opt/fifa-api
+   sudo mkdir -p /var/www/fifa.arnexs.com && sudo chown "$USER": /var/www/fifa.arnexs.com
+   git clone git@github.com:Narlan-Dev/fifa-27-tournament-portal.git /var/www/fifa.arnexs.com
    ```
-3. Do seu computador, envie as configurações:
+3. Crie o `.env` na pasta do projeto, a partir do [env.example](env.example), com `VITE_APP_FIREBASE_USE_EMULATOR=false`, e proteja com `chmod 600 .env`. Cada linha no formato `NOME=valor`, sem comentário depois do valor.
+4. Instale o Node 24 só para este projeto, em `/opt/node24` (o Node do sistema continua como está):
    ```bash
-   scp deploy/nginx/fifa.arnexs.com.conf deploy/systemd/fifa-api.service deploy/api.env.example usuario@servidor:/tmp/
+   URL=https://nodejs.org/dist/latest-v24.x
+   NODE=$(curl -fsSL $URL/SHASUMS256.txt | grep -o 'node-v[0-9.]*-linux-x64\.tar\.xz')
+   sudo mkdir -p /opt/node24 && curl -fsSL "$URL/$NODE" | sudo tar -xJ -C /opt/node24 --strip-components=1 --no-same-owner
+   /opt/node24/bin/node -v
    ```
-4. No servidor, configure o serviço (preencha o arquivo com a URL do banco e as chaves do R2):
+5. Ative o serviço, o site e o HTTPS:
    ```bash
-   sudo install -m 600 -o root -g root /tmp/api.env.example /etc/fifa-api.env
-   sudo nano /etc/fifa-api.env
-   sudo cp /tmp/fifa-api.service /etc/systemd/system/
+   cd /var/www/fifa.arnexs.com
+   sudo ss -ltnp | grep ':8787 '     # não deve mostrar nada (porta livre)
+   sudo cp deploy/systemd/fifa-api.service /etc/systemd/system/
    sudo systemctl daemon-reload && sudo systemctl enable fifa-api
-   ```
-   Ele sobe no primeiro `yarn deploy`.
-5. No servidor, ative o site e o HTTPS:
-   ```bash
-   sudo cp /tmp/fifa.arnexs.com.conf /etc/nginx/sites-available/
-   sudo ln -s /etc/nginx/sites-available/fifa.arnexs.com.conf /etc/nginx/sites-enabled/
+   sudo cp deploy/nginx/fifa.arnexs.com /etc/nginx/sites-available/
+   sudo ln -s /etc/nginx/sites-available/fifa.arnexs.com /etc/nginx/sites-enabled/
    sudo nginx -t && sudo systemctl reload nginx
-   sudo ufw allow 'Nginx Full'   # se o ufw estiver ativo
    sudo certbot --nginx -d fifa.arnexs.com
    ```
-   O certbot edita o arquivo no servidor. Se você copiar a configuração de novo, rode o `certbot` novamente.
+   O certbot edita o arquivo em `sites-available`: se copiar a configuração de novo, rode o `certbot` outra vez.
 
-**A cada publicação**
+**A cada publicação** (no servidor, depois do `git push`)
 
 ```bash
-# no .env: DEPLOY_HOST=usuario@servidor  e  DEPLOY_PATH=/var/www/fifa.arnexs.com
-yarn deploy              # testa, compila, envia dist/ e dist-server/ e reinicia o serviço (pede a senha do sudo)
-yarn deploy --dry-run    # só mostra o que o rsync faria
+bash /var/www/fifa.arnexs.com/scripts/deploy.sh   # git pull, instala, compila e reinicia o serviço
 ```
 
-Para conferir o serviço: `curl https://fifa.arnexs.com/api/health` responde `{"ok":true}`; os registros ficam em `journalctl -u fifa-api`. Depois de mudar o `/etc/fifa-api.env`, rode `sudo systemctl restart fifa-api`.
+Para conferir o serviço: `curl https://fifa.arnexs.com/api/health` responde `{"ok":true}`; os registros ficam em `journalctl -u fifa-api`. Depois de mudar o `.env`, rode o `deploy.sh` de novo.
 
 O HTTPS é necessário para o botão "Copiar link" e para proteger o login.
 
@@ -207,7 +205,7 @@ yarn firebase:backup --restore backups/<arquivo>.json --apply
 | `yarn firebase:set-admin <email>` | concede acesso (`--remove` revoga) |
 | `yarn firebase:import-legacy` | importa o `data/db.json` (`--force` substitui um torneio existente) |
 | `yarn firebase:backup` | exporta ou restaura o torneio |
-| `yarn deploy` | publica no servidor |
+| `bash scripts/deploy.sh` | no servidor: atualiza, compila e reinicia |
 
 Os scripts `firebase:*` aceitam `--emulator` para agir no emulador.
 
