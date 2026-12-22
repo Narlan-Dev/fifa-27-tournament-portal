@@ -1,0 +1,22 @@
+/* Roster */
+.panel { background: var(--card); border: 1.5px solid var(--line); border-radius: 24px; box-shadow: 0 24px 50px -42px rgba(10, 58, 44, .6); }
+.roster-panel { padding: 20px 22px 22px; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1.5px solid var(--line); }
+.panel-title { display: flex; align-items: center; gap: 9px; margin: 0; font-family: var(--font-label); font-weight: 700; font-size: 1.05rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }
+.panel-title .icon { width: 18px; height: 18px; color: var(--ink); }
+.panel-note { font-size: .74rem; color: var(--muted); }
+.player-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 9px; }
+.player-item { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 7px 7px 7px 10px; background: #fff; border: 1.5px solid var(--line); border-radius: 12px; transition: border-color .18s ease, box-shadow .18s ease; }
+.player-item:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(194, 244, 91, .55); }
+.player-index { flex: none; width: 1.5rem; font-family: var(--font-label); font-weight: 700; font-size: .68rem; letter-spacing: .06em; color: var(--muted); }
+.player-item input { flex: 1; width: 100%; min-width: 0; padding: 3px 0; border: none; background: transparent; font-family: var(--font-body); font-weight: 700; font-size: .84rem; color: var(--ink); }
+.player-item input:focus { outline: none; }
+.btn-remove { flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: none; border-radius: 50%; background: transparent; color: #8E3B2C; font-family: var(--font-body); font-size: 1.05rem; line-height: 1; cursor: pointer; transition: background-color .18s ease, color .18s ease; }
+.btn-remove:hover { background: #F4DED7; color: #6E271C; }
+.btn-remove:focus-visible { outline: 2px solid #8E3B2C; outline-offset: 2px; }
+.btn-add { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; padding: 9px 14px; border: 1.5px dashed var(--line-strong); border-radius: 10px; background: transparent; color: var(--ink); font-family: var(--font-label); font-weight: 700; font-size: .86rem; letter-spacing: .06em; line-height: 1; text-transform: uppercase; cursor: pointer; transition: background-color .18s ease, border-color .18s ease; }
+.btn-add:hover { background: rgba(194, 244, 91, .35); border-color: var(--ink); }
+.btn-add:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.btn-add .icon { width: 15px; height: 15px; }
+.hint { display: flex; align-items: flex-start; gap: 9px; margin: 14px 2px 0; font-size: .8rem; line-height: 1.5; color: var(--muted); }
+.hint .icon { width: 16px; height: 16px; margin-top: 1px; color: var(--ink); }

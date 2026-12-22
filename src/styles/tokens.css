@@ -1,0 +1,32 @@
+/* Fonts and design tokens */
+@font-face { font-family: 'Archivo Black'; src: url('../assets/fonts/ArchivoBlack-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Anton'; src: url('../assets/fonts/Anton-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Manrope'; src: url('../assets/fonts/Manrope-500.ttf') format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Manrope'; src: url('../assets/fonts/Manrope-700.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Manrope'; src: url('../assets/fonts/Manrope-800.ttf') format('truetype'); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed-700.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Caveat'; src: url('../assets/fonts/Caveat-700.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #EDF3EC;
+  --paper-deep: #E3EDE2;
+  --card: #F7FBF5;
+  --ink: #0A3A2C;
+  --ink-soft: #245244;
+  --muted: #426154;
+  --lime: #C2F45B;
+  --lime-deep: #A9E33D;
+  --line: rgba(10, 58, 44, .14);
+  --line-strong: rgba(10, 58, 44, .26);
+  --white: #F7FBF5;
+  --verde: #0A3A2C;
+  --cinza-medio: #426154;
+  --cinza-claro: #E3EDE2;
+  --borda: rgba(10, 58, 44, .14);
+  --sombra: 0 18px 40px -28px rgba(10, 58, 44, .45);
+  --font-display: 'Archivo Black', 'Arial Black', sans-serif;
+  --font-body: 'Manrope', 'Segoe UI', sans-serif;
+  --font-label: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-num: 'Anton', 'Arial Black', sans-serif;
+  --font-script: 'Caveat', cursive;
+}

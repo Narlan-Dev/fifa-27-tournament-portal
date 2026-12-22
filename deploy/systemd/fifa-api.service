@@ -1,0 +1,24 @@
+# Payment receipts service: nginx forwards /api to it. Install steps are in the README.
+[Unit]
+Description=FIFA tournament payment receipts service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=www-data
+Group=www-data
+# Holds the R2 keys: owned by root, mode 600 (read by systemd before dropping privileges).
+EnvironmentFile=/etc/fifa-api.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /opt/fifa-api/index.mjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

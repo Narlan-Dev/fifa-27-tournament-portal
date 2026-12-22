@@ -1,0 +1,15 @@
+/* Footer */
+.footer { position: relative; overflow: hidden; margin-top: clamp(56px, 7vw, 80px); padding-bottom: 150px; }
+.rules, .footer-bar { position: relative; z-index: 1; }
+.rules { display: flex; align-items: flex-start; gap: 14px; padding: 18px 20px; border: 1.5px solid var(--line); border-radius: 20px; background: rgba(247, 251, 245, .7); }
+.rules-icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--lime); color: var(--ink); }
+.rules-icon .icon { width: 22px; height: 22px; }
+.rules p { margin: 0; font-size: .82rem; line-height: 1.55; color: var(--ink-soft); }
+.rules strong { font-family: var(--font-label); font-weight: 700; font-size: .9rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+.footer-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 22px; }
+.footer-brand { display: flex; align-items: center; gap: 9px; font-family: var(--font-label); font-weight: 700; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.footer-brand .icon { width: 20px; height: 20px; color: var(--ink); }
+
+/* Grass accent */
+.grass-accent { position: absolute; z-index: 0; left: -120px; bottom: -170px; width: 280px; height: 280px; overflow: hidden; border-radius: 50%; background: url('../assets/images/pitch-grass.jpg') center / cover; box-shadow: 16px 16px 0 var(--lime); opacity: .95; pointer-events: none; }
+.grass-accent svg { position: absolute; inset: 0; width: 100%; height: 100%; }

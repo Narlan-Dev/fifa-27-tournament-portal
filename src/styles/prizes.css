@@ -1,0 +1,17 @@
+/* Prizes */
+.prize-panel { position: relative; overflow: hidden; padding: clamp(20px, 3vw, 32px); border: 1.5px solid var(--line); border-radius: 30px; background: var(--card); box-shadow: 0 28px 54px -46px rgba(10, 58, 44, .65); }
+.prize-panel::before { content: ''; position: absolute; top: -110px; right: -80px; width: 260px; height: 260px; border-radius: 50%; background: rgba(194, 244, 91, .32); pointer-events: none; }
+.prize-panel::after { content: ''; position: absolute; bottom: -80px; left: -70px; width: 180px; height: 180px; border: 2px solid rgba(10, 58, 44, .14); border-radius: 50%; pointer-events: none; }
+.podium { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1.12fr 1fr 1fr; gap: 14px; align-items: end; }
+.podium-step { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 210px; padding: 20px 16px; border: 1.5px solid var(--ink); border-radius: 22px; background: var(--paper); text-align: center; }
+.podium-step.first { grid-column: 2; grid-row: 1; min-height: 260px; padding-top: 28px; background: var(--lime); box-shadow: 0 7px 0 var(--ink); }
+.podium-step.second { grid-column: 1; grid-row: 1; min-height: 220px; background: var(--paper-deep); }
+.podium-step.third { grid-column: 3; grid-row: 1; min-height: 200px; background: #fff; }
+.podium-step.fourth { grid-column: 4; grid-row: 1; min-height: 190px; background: var(--paper); }
+.podium-icon { width: 42px; height: 42px; margin-bottom: 8px; color: var(--ink); }
+.podium-step.first .podium-icon { width: 54px; height: 54px; }
+.podium-step.fourth .podium-icon { width: 36px; height: 36px; }
+.podium-place { position: absolute; top: 12px; left: 12px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--lime); font-family: var(--font-num); font-size: .9rem; line-height: 1; }
+.podium-value { white-space: nowrap; margin-top: 6px; font-family: var(--font-num); font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: .9; letter-spacing: .01em; color: var(--ink); }
+.podium-step.first .podium-value { font-size: clamp(1.7rem, 3vw, 2.6rem); }
+.podium-label { margin-top: 6px; font-family: var(--font-label); font-weight: 700; font-size: .78rem; line-height: 1.1; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }

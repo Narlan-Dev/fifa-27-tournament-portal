@@ -1,0 +1,24 @@
+/* Usability feedback added on top of the original design */
+
+/* Error prevention: an unrecognised score is flagged as soon as the field loses focus. */
+.score input[aria-invalid="true"], .match-score input[aria-invalid="true"], .panel-match input[aria-invalid="true"] { border-color: #8E2B1E; background: #F7E4DF; }
+.match-score { flex-direction: column; align-items: center; }
+.score-error { display: block; margin-top: 3px; font-family: var(--font-label); font-weight: 700; font-size: .66rem; line-height: 1.2; color: #8E2B1E; }
+.match-score .score-error { text-align: center; }
+
+/* Visibility of system status. */
+.draw-notice, .page-alert { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; padding: 11px 14px; border: 1.5px solid #6F5310; border-radius: 14px; background: #FBF1D6; color: #5C440C; font-size: .82rem; font-weight: 700; line-height: 1.4; }
+.page-alert .btn { margin-left: auto; }
+body.is-viewer .draw-notice { display: none; }
+.live-pill.is-offline .live-dot { background: #C08A2D; }
+
+.drawer-status { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Recognition rather than recall: section links stay available on phones. */
+@media screen and (max-width: 760px) {
+  .topline { flex-wrap: wrap; }
+  .topnav { display: flex; order: 3; width: 100%; justify-content: space-between; gap: 12px; }
+  .topnav a { font-size: .82rem; padding: 8px 0; }
+}
+
+.not-found { display: grid; place-content: center; justify-items: center; gap: 16px; min-height: 100vh; text-align: center; }

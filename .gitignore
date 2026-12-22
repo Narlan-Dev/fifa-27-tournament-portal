@@ -1,0 +1,38 @@
+# dependencies
+node_modules
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+# build
+dist
+dist-server
+*.tsbuildinfo
+
+# environment and secrets (never commit)
+.env
+.env.*
+!.env.emulator
+*firebase-adminsdk*.json
+serviceAccount*.json
+
+# local data: legacy database (has a password hash), Firebase backups and the pre-refactor snapshot
+/data
+/backups
+/.backup
+
+# reference project with its own git repository (not part of this one)
+/new-home-lp
+
+# editor / system / logs
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+*.log
+.firebase/
+.claude/settings.local.json
+/.claude

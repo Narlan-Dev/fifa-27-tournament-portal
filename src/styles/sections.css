@@ -1,0 +1,14 @@
+/* Section headings */
+.section { margin-top: clamp(56px, 7vw, 84px); scroll-margin-top: 28px; }
+.section-head { display: flex; align-items: flex-start; gap: 18px; margin-bottom: 24px; }
+.section-index {
+  flex: none; display: grid; place-items: center; width: 56px; height: 56px;
+  border-radius: 16px; background: var(--lime); color: var(--ink);
+  font-family: var(--font-num); font-size: 1.75rem; line-height: 1;
+  transform: rotate(-3deg); box-shadow: 4px 4px 0 rgba(10, 58, 44, .16);
+}
+.section-title { flex: 1; min-width: 0; }
+.section-eyebrow { margin: 0 0 3px; font-family: var(--font-label); font-weight: 700; font-size: .76rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.section-head h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.9rem, 3.6vw, 2.9rem); line-height: .98; letter-spacing: -.02em; text-transform: uppercase; color: var(--ink); }
+.section-desc { margin: 8px 0 0; max-width: 62ch; font-size: .92rem; line-height: 1.55; color: var(--ink-soft); }
+.section-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto; padding-top: 4px; }

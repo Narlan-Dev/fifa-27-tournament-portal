@@ -1,0 +1,83 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "fifa_tournament": {
+      "admins": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid"
+        }
+      },
+
+      "tournament": {
+        ".read": true,
+        ".write": "auth != null && root.child('fifa_tournament').child('admins').child(auth.uid).val() === true",
+        ".validate": "newData.hasChildren(['playerNames', 'updatedAt']) && newData.child('updatedAt').val() === now",
+
+        "playerNames": {
+          "$index": {
+            ".validate": "$index.matches(/^([0-9]|[1-5][0-9]|6[0-3])$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+          }
+        },
+        "groups": {
+          "$group": {
+            ".validate": "$group.matches(/^[ABCD]$/)",
+            "$index": {
+              ".validate": "$index.matches(/^([0-9]|[1-5][0-9]|6[0-3])$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+            }
+          }
+        },
+        "groupScores": {
+          "$group": {
+            ".validate": "$group.matches(/^[ABCD]$/)",
+            "$index": {
+              ".validate": "$index.matches(/^([0-9]|1[0-9])$/) && newData.isString() && newData.val().length <= 12"
+            }
+          }
+        },
+        "knockoutScores": {
+          "$match": {
+            ".validate": "$match.matches(/^(q[1-4]|s[12]|uf|l[1-5]|lf|final)$/) && newData.isString() && newData.val().length <= 12"
+          }
+        },
+        "updatedAt": { ".validate": "newData.val() === now" },
+
+        "$other": { ".validate": false }
+      },
+
+      "signup": {
+        ".read": true,
+        ".write": "auth != null && root.child('fifa_tournament').child('admins').child(auth.uid).val() === true",
+        "open": { ".validate": "newData.isBoolean()" },
+        "pix": {
+          ".validate": "newData.hasChildren(['key', 'receiver', 'city'])",
+          "key": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 77" },
+          "receiver": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 25" },
+          "city": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 15" },
+          "$other": { ".validate": false }
+        },
+        "$other": { ".validate": false }
+      },
+
+      "registrations": {
+        ".read": "auth != null && root.child('fifa_tournament').child('admins').child(auth.uid).val() === true",
+        ".write": "auth != null && root.child('fifa_tournament').child('admins').child(auth.uid).val() === true",
+        "$id": {
+          ".read": true,
+          ".write": "!data.exists() && newData.exists() && root.child('fifa_tournament').child('signup').child('open').val() === true && newData.child('receiptType').exists()",
+          ".validate": "$id.matches(/^[0-9a-f]{32}$/) && newData.hasChildren(['name', 'status', 'createdAt'])",
+          "name": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 40" },
+          "phone": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{10,13}$/)" },
+          "status": {
+            ".validate": "newData.val() === 'pending' || (auth != null && root.child('fifa_tournament').child('admins').child(auth.uid).val() === true && (newData.val() === 'approved' || newData.val() === 'rejected'))"
+          },
+          "receiptType": { ".validate": "newData.val() === 'image/jpeg' || newData.val() === 'image/png' || newData.val() === 'image/webp' || newData.val() === 'application/pdf'" },
+          "createdAt": { ".validate": "newData.val() === now || newData.val() === data.val()" },
+          "decidedAt": { ".validate": "auth != null && root.child('fifa_tournament').child('admins').child(auth.uid).val() === true && newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}
