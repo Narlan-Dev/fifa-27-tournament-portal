@@ -3,7 +3,7 @@ import { ReactNode } from 'react';
 import { useIntl } from 'react-intl';
 
 import ScoreInput from 'components/ScoreInput';
-import { GROUP_LETTERS, KNOCKOUT_MATCH_IDS } from 'constants/tournament';
+import { GROUP_LETTERS } from 'constants/tournament';
 import { groupFixtures } from 'domain/schedule';
 import useSlotLabels from 'hooks/useSlotLabels';
 import useTournament from 'hooks/useTournament';
@@ -49,11 +49,11 @@ function Block({ title, games, children }: { title: string; games: number; child
 export default function ResultsPanel() {
   const { formatMessage } = useIntl();
   const slotLabels = useSlotLabels();
-  const { tournament, matches, setGroupScore, setKnockoutScore } = useTournament();
+  const { tournament, bracket, matches, setGroupScore, setKnockoutScore } = useTournament();
 
   return (
     <div className="panel-results">
-      {GROUP_LETTERS.map((group) => {
+      {GROUP_LETTERS.slice(0, tournament.config.groupCount).map((group) => {
         const fixtures = groupFixtures(tournament.groups[group]);
         return (
           <Block key={group} title={formatMessage({ id: 'groups.title' }, { group })} games={fixtures.length}>
@@ -72,17 +72,18 @@ export default function ResultsPanel() {
         );
       })}
 
-      <Block title={formatMessage({ id: 'bracket.title' })} games={KNOCKOUT_MATCH_IDS.length}>
-        {KNOCKOUT_MATCH_IDS.map((id) => {
+      <Block title={formatMessage({ id: 'bracket.title' })} games={bracket.matches.length}>
+        {bracket.matches.map((item) => {
+          const { id, title } = item;
           const match = matches[id];
-          const [home, away] = slotLabels(id, match);
+          const [home, away] = slotLabels(item, match);
           return (
             <Row
               key={id}
               home={home}
               away={away}
-              value={tournament.knockoutScores[id]}
-              label={formatMessage({ id: 'score.label' }, { match: formatMessage({ id: `match.${id}` }) })}
+              value={tournament.knockoutScores[id] ?? ''}
+              label={formatMessage({ id: 'score.label' }, { match: formatMessage({ id: title.id }, { number: title.number }) })}
               onChange={(value) => setKnockoutScore(id, value)}
               result={
                 match.winner

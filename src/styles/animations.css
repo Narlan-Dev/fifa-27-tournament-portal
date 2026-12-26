@@ -51,7 +51,7 @@
 }
 
 @media screen and (prefers-reduced-motion: no-preference) and (hover: hover) {
-  .group:hover, .upper-grid .match:hover, .lower-grid .match:hover { translate: 0 -3px; }
+  .group:hover, .bracket-rounds .match:hover { translate: 0 -3px; }
 }
 
 @keyframes pill-pop { from { opacity: 0; transform: scale(.6) rotate(-7deg); } to { opacity: 1; transform: rotate(-1.2deg); } }

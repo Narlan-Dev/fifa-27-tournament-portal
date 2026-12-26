@@ -14,7 +14,8 @@ Portal para organizar um torneio de FIFA em família, da inscrição à premiaç
 
 - Abre e fecha as inscrições e define a chave PIX.
 - Confere cada comprovante antes de aprovar o jogador.
-- Sorteia os grupos e lança os placares; a classificação e o chaveamento em dupla eliminação são calculados automaticamente.
+- Define o formato do torneio: quantos grupos, quantos avançam por grupo, mata-mata em dupla eliminação ou simples, e quantos colocados são premiados, com o percentual de cada um.
+- Sorteia os grupos e lança os placares; a classificação, o chaveamento e os prêmios são calculados automaticamente.
 
 O site não confirma pagamentos sozinho: um comprovante pode ser falsificado, então, na dúvida, confira o extrato do banco.
 

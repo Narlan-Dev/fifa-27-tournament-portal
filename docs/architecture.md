@@ -72,9 +72,10 @@ fifa_tournament/
   admins/<uid>: true
   tournament/
     playerNames:    [nome, …]
-    groups:         { A: [nome, …], B, C, D }
+    config:         { groupCount, advancing, format: double | single, prizeShares: [%, …] }
+    groups:         { A: [nome, …], … H }
     groupScores:    { A: { <jogo>: "3-1" }, … }
-    knockoutScores: { q1 … q4, s1, s2, uf, l1 … l5, lf, final }
+    knockoutScores: { o1 … o8, q1 … q4, s1, s2, uf, l1 … l13, lf, third, final }
     updatedAt:      carimbo do servidor
   signup/          { open, pix: { key, receiver, city } }
   registrations/<id aleatório>/
@@ -84,6 +85,8 @@ fifa_tournament/
 O arquivo fica no R2, em `fifa-tournament/receipts/<id da inscrição>`. `receiptType` é o tipo dele.
 
 A tabela de jogos, a classificação, o chaveamento e os prêmios **não são gravados**: são calculados a partir desses dados, o que evita estados inconsistentes.
+
+O chaveamento é gerado a partir de `config` ([domain/bracket.ts](../src/domain/bracket.ts)): de 4 a 16 classificados e, quando o número não é potência de 2, folga na primeira fase para as melhores campanhas. Sem `config` gravado vale o formato original (4 grupos, 2 avançam, dupla eliminação, 30/25/23/22), com os mesmos identificadores de jogo. Ao salvar um formato, só é apagado o que ele invalida: mudar o número de grupos refaz o sorteio e apaga os placares; mudar quem avança ou o tipo de mata-mata apaga os placares do mata-mata; mudar a premiação não apaga nada.
 
 ## Segurança
 
@@ -109,7 +112,7 @@ A tabela de jogos, a classificação, o chaveamento e os prêmios **não são gr
 
 ## Testes
 
-- `tests/unit`: regras do torneio, BR Code, inscrições, fila de gravação, aplicação dos eventos de streaming e importação do banco antigo.
+- `tests/unit`: regras do torneio, todos os formatos possíveis jogados até o fim, BR Code, inscrições, fila de gravação, aplicação dos eventos de streaming e importação do banco antigo.
 - `tests/server`: envio, recusas, acesso do organizador e o adaptador R2 contra um S3 falso.
 - `tests/rules`: permissões e validações no emulador.
 

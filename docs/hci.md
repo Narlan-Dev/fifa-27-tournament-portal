@@ -26,6 +26,15 @@ Há dois perfis: **visitante** (a família, geralmente no celular, só consulta)
 - **Proteção do trabalho**: edições pendentes são enviadas ao trocar de aba, e o navegador avisa antes de fechar com algo não salvo.
 - **Mobile**: a navegação entre seções, antes oculta em telas pequenas, fica visível.
 
+## Formato do torneio
+
+| Princípio | Como é atendido |
+| --- | --- |
+| Visibilidade do estado | resumo ao vivo com grupos, classificados, total de jogos e folgas, antes de salvar |
+| Prevenção de erros | listas com as opções possíveis; formato impossível é explicado e não pode ser salvo; confirmação quando há placares a apagar |
+| Flexibilidade e eficiência | "Sugerir para N jogadores" preenche um formato adequado, que ainda pode ser ajustado |
+| Correspondência com o mundo real | termos do esporte ("passam por grupo", "colocados premiados"), sem falar em potências de 2 |
+
 ## Formulário de inscrição
 
 | Princípio | Como é atendido |

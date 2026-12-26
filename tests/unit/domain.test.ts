@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { resolveBracket } from 'domain/bracket';
 import { drawGroups } from 'domain/draw';
+import { DEFAULT_CONFIG } from 'domain/format';
 import { computePrizes } from 'domain/prizes';
 import { groupFixtures } from 'domain/schedule';
 import { parseScore, sanitizeScoreInput } from 'domain/score';
@@ -18,8 +19,8 @@ describe('score', () => {
 
 describe('draw and schedule', () => {
   it('splits players into four balanced groups without losing anyone', () => {
-    const groups = drawGroups(names(13));
-    expect(Object.values(groups).map((g) => g.length)).toEqual([4, 3, 3, 3]);
+    const groups = drawGroups(names(13), 4);
+    expect(Object.values(groups).map((g) => g.length)).toEqual([4, 3, 3, 3, 0, 0, 0, 0]);
     expect(Object.values(groups).flat().sort()).toEqual(names(13).sort());
   });
 
@@ -55,26 +56,29 @@ describe('bracket', () => {
   });
 
   it('propagates winners and losers', () => {
-    const matches = resolveBracket(tournament);
+    const { matches } = resolveBracket(tournament);
     expect(matches.q1).toMatchObject({ home: 'a1', away: 'd2', winner: 'a1', loser: 'd2' });
     expect(matches.l1).toMatchObject({ home: 'd2', away: 'c2' });
     expect(matches.l4.away).toBe('b1');
   });
 
   it('advances nobody on a draw', () => {
-    const matches = resolveBracket(tournament);
+    const { matches } = resolveBracket(tournament);
     expect(matches.s2).toMatchObject({ isDraw: true, winner: null });
     expect(matches.uf.away).toBeNull();
   });
 });
 
 describe('prizes', () => {
-  it('always adds up to the total collected', () => {
+  it('always adds up to the total collected, whatever the split', () => {
     for (let players = 2; players <= 64; players++) {
-      const { champion, runnerUp, third, fourth, total } = computePrizes(players);
-      expect(champion + runnerUp + third + fourth).toBe(total);
+      for (const shares of [DEFAULT_CONFIG.prizeShares, [100], [60, 40], [34, 33, 33]]) {
+        const { places, total } = computePrizes(players, shares);
+        expect(places).toHaveLength(shares.length);
+        expect(places.reduce((sum, value) => sum + value, 0)).toBe(total);
+      }
     }
-    expect(computePrizes(13)).toEqual({ champion: 13650, runnerUp: 11375, third: 10465, fourth: 10010, total: 45500 });
+    expect(computePrizes(13, DEFAULT_CONFIG.prizeShares)).toEqual({ places: [13650, 11375, 10465, 10010], total: 45500 });
   });
 });
 
@@ -84,14 +88,14 @@ describe('tournament', () => {
     expect(snapshot.playerNames).toEqual(['a', 'b']);
     expect(snapshot.groupScores.A).toEqual(['', '', '1-0']);
     expect(snapshot.groups.B).toEqual([]);
-    expect(snapshot.knockoutScores.final).toBe('');
+    expect(snapshot.knockoutScores).toEqual({});
   });
 
   it('applies pending edits without touching the original', () => {
     const before = normalizeTournament({ groupScores: { A: ['1-0'] }, knockoutScores: { q1: '2-1' } });
     const after = applyPatch(before, { 'groupScores/A/1': '3-3', 'knockoutScores/q1': null });
     expect(after.groupScores.A).toEqual(['1-0', '3-3']);
-    expect(after.knockoutScores.q1).toBe('');
+    expect(after.knockoutScores.q1).toBeUndefined();
     expect(before.knockoutScores.q1).toBe('2-1');
     expect(hasAnyScore(applyPatch(after, { groupScores: null }))).toBe(false);
   });

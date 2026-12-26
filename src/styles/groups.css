@@ -30,9 +30,9 @@
 .standings tbody tr:last-child td { border-bottom: none; }
 .standings td:nth-child(2) { text-align: left; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
 .standings td:first-child { font-family: var(--font-label); font-weight: 700; color: var(--muted); }
-.standings tbody tr:nth-child(-n+2) td { background: rgba(194, 244, 91, .32); color: var(--ink); }
-.standings tbody tr:nth-child(-n+2) td:first-child { border-radius: 7px 0 0 7px; }
-.standings tbody tr:nth-child(-n+2) td:last-child { border-radius: 0 7px 7px 0; }
+.standings tbody tr.is-advancing td { background: rgba(194, 244, 91, .32); color: var(--ink); }
+.standings tbody tr.is-advancing td:first-child { border-radius: 7px 0 0 7px; }
+.standings tbody tr.is-advancing td:last-child { border-radius: 0 7px 7px 0; }
 .advance-note { display: flex; align-items: center; gap: 6px; margin: 9px 0 0; font-family: var(--font-label); font-weight: 700; font-size: .78rem; line-height: 1.2; letter-spacing: .02em; color: var(--ink); }
 .advance-dot { flex: none; width: 7px; height: 7px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--lime); }
 .advance-note strong { font-weight: 700; }

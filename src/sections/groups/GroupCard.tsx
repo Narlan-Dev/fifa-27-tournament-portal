@@ -63,7 +63,7 @@ export default function GroupCard({ group }: { group: GroupLetter }) {
         </table>
       </div>
       <div className="standings">
-        <StandingsTable standings={computeStandings(players, scores)} />
+        <StandingsTable standings={computeStandings(players, scores)} advancing={tournament.config.advancing} />
       </div>
     </div>
   );

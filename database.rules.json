@@ -15,6 +15,16 @@
         ".write": "auth != null && root.child('fifa_tournament').child('admins').child(auth.uid).val() === true",
         ".validate": "newData.hasChildren(['playerNames', 'updatedAt']) && newData.child('updatedAt').val() === now",
 
+        "config": {
+          ".validate": "newData.hasChildren(['groupCount', 'advancing', 'format', 'prizeShares'])",
+          "groupCount": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 8" },
+          "advancing": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 8" },
+          "format": { ".validate": "newData.val() === 'double' || newData.val() === 'single'" },
+          "prizeShares": {
+            "$index": { ".validate": "$index.matches(/^[0-3]$/) && newData.isNumber() && newData.val() >= 1 && newData.val() <= 100" }
+          },
+          "$other": { ".validate": false }
+        },
         "playerNames": {
           "$index": {
             ".validate": "$index.matches(/^([0-9]|[1-5][0-9]|6[0-3])$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
@@ -22,7 +32,7 @@
         },
         "groups": {
           "$group": {
-            ".validate": "$group.matches(/^[ABCD]$/)",
+            ".validate": "$group.matches(/^[A-H]$/)",
             "$index": {
               ".validate": "$index.matches(/^([0-9]|[1-5][0-9]|6[0-3])$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
             }
@@ -30,7 +40,7 @@
         },
         "groupScores": {
           "$group": {
-            ".validate": "$group.matches(/^[ABCD]$/)",
+            ".validate": "$group.matches(/^[A-H]$/)",
             "$index": {
               ".validate": "$index.matches(/^([0-9]|1[0-9])$/) && newData.isString() && newData.val().length <= 12"
             }
@@ -38,7 +48,7 @@
         },
         "knockoutScores": {
           "$match": {
-            ".validate": "$match.matches(/^(q[1-4]|s[12]|uf|l[1-5]|lf|final)$/) && newData.isString() && newData.val().length <= 12"
+            ".validate": "$match.matches(/^(o[1-8]|q[1-4]|s[12]|uf|l([1-9]|1[0-3])|lf|third|final)$/) && newData.isString() && newData.val().length <= 12"
           }
         },
         "updatedAt": { ".validate": "newData.val() === now" },

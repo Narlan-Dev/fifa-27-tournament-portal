@@ -12,6 +12,9 @@ import Roster from './Roster';
 
 export default function GroupsSection() {
   const { tournament, canEdit } = useTournament();
+  const { groupCount, advancing } = tournament.config;
+  // A draw made before the format changed elsewhere may still use other letters: show whatever has players.
+  const letters = GROUP_LETTERS.filter((letter, index) => index < groupCount || tournament.groups[letter].length > 0);
   const { draw, resetNames } = useTournamentActions();
 
   return (
@@ -20,7 +23,7 @@ export default function GroupsSection() {
         number="01"
         eyebrow={<Audience organizer="groups.eyebrow.organizer" visitor="groups.eyebrow.visitor" />}
         title={<Audience organizer="groups.title.organizer" visitor="groups.title.visitor" />}
-        description={<Audience organizer="groups.description.organizer" visitor="groups.description.visitor" />}
+        description={<Audience organizer="groups.description.organizer" visitor="groups.description.visitor" values={{ advancing }} />}
         actions={
           <>
             <button type="button" className="btn btn-primary" onClick={() => void draw()}>
@@ -40,7 +43,7 @@ export default function GroupsSection() {
       <p className="hint">
         <Icon name="info" />
         <span>
-          <FormattedMessage id={canEdit ? 'groups.hint.organizer' : 'groups.hint.visitor'} />
+          <FormattedMessage id={canEdit ? 'groups.hint.organizer' : 'groups.hint.visitor'} values={{ advancing }} />
         </span>
       </p>
 
@@ -51,7 +54,7 @@ export default function GroupsSection() {
       )}
 
       <div className="groups">
-        {GROUP_LETTERS.map((group) => (
+        {letters.map((group) => (
           <GroupCard key={group} group={group} />
         ))}
       </div>

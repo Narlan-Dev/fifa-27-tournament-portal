@@ -1,11 +1,12 @@
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import { Standings } from 'domain/standings';
 import { richText } from 'utils/rich-text';
 
 const COLUMNS = ['position', 'player', 'played', 'points', 'goalDifference'];
 
-export default function StandingsTable({ standings }: { standings: Standings }) {
+export default function StandingsTable({ standings, advancing }: { standings: Standings; advancing: number }) {
+  const { formatList } = useIntl();
   const { ranking, stats, hasResults } = standings;
 
   if (!ranking.length || !hasResults) {
@@ -30,7 +31,7 @@ export default function StandingsTable({ standings }: { standings: Standings }) 
         </thead>
         <tbody>
           {ranking.map((player, index) => (
-            <tr key={player}>
+            <tr key={player} className={index < advancing ? 'is-advancing' : undefined}>
               <td>{index + 1}º</td>
               <td>{player}</td>
               <td>{stats[player].played}</td>
@@ -49,8 +50,12 @@ export default function StandingsTable({ standings }: { standings: Standings }) 
         <span className="advance-dot" aria-hidden="true" />
         <span>
           <FormattedMessage
-            id={ranking[1] ? 'standings.advance' : 'standings.advanceOne'}
-            values={{ ...richText, first: ranking[0], second: ranking[1] }}
+            id="standings.advance"
+            values={{
+              ...richText,
+              count: Math.min(advancing, ranking.length),
+              names: formatList(ranking.slice(0, advancing), { type: 'conjunction' }) as string
+            }}
           />
         </span>
       </p>

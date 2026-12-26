@@ -18,37 +18,16 @@
 .bracket-block-head h3 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1; letter-spacing: -.005em; text-transform: uppercase; color: var(--card); }
 .bracket-block-meta { margin-left: auto; font-family: var(--font-label); font-weight: 700; font-size: .72rem; line-height: 1.1; letter-spacing: .08em; text-transform: uppercase; color: rgba(247, 251, 245, .6); }
 
-.upper-grid { display: grid; grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr) 34px minmax(0, 1.04fr); grid-template-rows: auto repeat(4, auto); row-gap: 14px; align-items: stretch; }
-.lower-grid { display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr) 30px minmax(0, 1fr) 30px minmax(0, 1.04fr); grid-template-rows: auto repeat(2, auto); row-gap: 14px; align-items: stretch; }
-.bracket-label { display: flex; align-items: center; gap: 7px; padding: 0 2px 2px; font-family: var(--font-label); font-weight: 700; font-size: .74rem; line-height: 1; letter-spacing: .14em; text-transform: uppercase; color: var(--lime); }
+.bracket-rounds { display: flex; align-items: stretch; overflow-x: auto; }
+.bracket-round { display: flex; flex: 1 1 0; flex-direction: column; min-width: 150px; }
+.bracket-cells, .bracket-joints { display: flex; flex: 1; flex-direction: column; }
+.bracket-cell { display: flex; flex: 1; flex-direction: column; justify-content: center; padding: 7px 0; }
+.bracket-joints { flex: 0 0 30px; }
+/* Room for the labels, so the lines start where the cards do. */
+.bracket-joints::before { content: ''; display: block; height: 22px; flex: none; }
+.bracket-label { display: flex; flex: none; align-items: center; gap: 7px; height: 22px; padding: 0 2px; white-space: nowrap; font-family: var(--font-label); font-weight: 700; font-size: .74rem; line-height: 1; letter-spacing: .14em; text-transform: uppercase; color: var(--lime); }
 .bracket-label span { font-size: .64rem; letter-spacing: .06em; color: rgba(247, 251, 245, .6); }
-.label-qf { grid-column: 1; grid-row: 1; }
-.label-sf { grid-column: 3; grid-row: 1; }
-.label-uf { grid-column: 5; grid-row: 1; }
-.slot-q1 { grid-column: 1; grid-row: 2; }
-.slot-q2 { grid-column: 1; grid-row: 3; }
-.slot-q3 { grid-column: 1; grid-row: 4; }
-.slot-q4 { grid-column: 1; grid-row: 5; }
-.slot-s1 { grid-column: 3; grid-row: 2 / span 2; align-self: center; }
-.slot-s2 { grid-column: 3; grid-row: 4 / span 2; align-self: center; }
-.slot-uf { grid-column: 5; grid-row: 2 / span 4; align-self: center; }
-.conn-qf1 { grid-column: 2; grid-row: 2 / span 2; }
-.conn-qf2 { grid-column: 2; grid-row: 4 / span 2; }
-.conn-uf { grid-column: 4; grid-row: 2 / span 4; }
-.label-lr1 { grid-column: 1; grid-row: 1; }
-.label-lr2 { grid-column: 3; grid-row: 1; }
-.label-lsf { grid-column: 5; grid-row: 1; }
-.label-lf { grid-column: 7; grid-row: 1; }
-.slot-l1 { grid-column: 1; grid-row: 2; }
-.slot-l2 { grid-column: 1; grid-row: 3; }
-.slot-l3 { grid-column: 3; grid-row: 2; }
-.slot-l4 { grid-column: 3; grid-row: 3; }
-.slot-l5 { grid-column: 5; grid-row: 2 / span 2; align-self: center; }
-.slot-lf { grid-column: 7; grid-row: 2 / span 2; align-self: center; }
-.conn-l1 { grid-column: 2; grid-row: 2 / span 2; }
-.conn-l2 { grid-column: 4; grid-row: 2 / span 2; }
-.conn-lf { grid-column: 6; grid-row: 2 / span 2; }
-.bracket-connector { width: 100%; height: 100%; color: rgba(247, 251, 245, .26); overflow: visible; }
+.bracket-connector { flex: 1; width: 100%; min-height: 0; color: rgba(247, 251, 245, .26); overflow: visible; }
 
 .match { position: relative; min-width: 0; padding: 13px 15px 12px; border: 1.5px solid rgba(247, 251, 245, .16); border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 18px 28px -24px rgba(0, 0, 0, .8); }
 .match-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
@@ -79,6 +58,7 @@
 .final-card .side { font-family: var(--font-body); font-weight: 800; font-size: .86rem; }
 .final-card .match-result { border-top-color: rgba(10, 58, 44, .3); color: var(--ink); font-size: .76rem; }
 .final-card .match-score input { border-color: var(--ink); }
+.third-place { position: relative; z-index: 1; width: 100%; max-width: 420px; margin: 18px 0 0 auto; }
 
 /* Consolation strip */
 .consolation-strip { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }

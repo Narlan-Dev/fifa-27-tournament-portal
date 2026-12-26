@@ -4,14 +4,15 @@ import { toast } from 'sonner';
 import useConfirm from 'components/modal/useConfirm';
 import { DEFAULT_PLAYER_NAMES, GROUP_LETTERS, MAX_NAME_LENGTH, MAX_PLAYERS, MIN_PLAYERS } from 'constants/tournament';
 import { drawGroups } from 'domain/draw';
+import { formatPatch } from 'domain/format-change';
 import { hasAnyScore, isNameTaken, nextPlayerName } from 'domain/tournament';
 import useTournament from './useTournament';
 
-import { TournamentPatch } from 'types/tournament';
+import { TournamentConfig, TournamentPatch } from 'types/tournament';
 
-const newDraw = (playerNames: string[]): TournamentPatch => ({
+const newDraw = (playerNames: string[], groupCount: number): TournamentPatch => ({
   playerNames,
-  groups: drawGroups(playerNames),
+  groups: drawGroups(playerNames, groupCount),
   groupScores: null,
   knockoutScores: null
 });
@@ -23,7 +24,7 @@ export default function useTournamentActions() {
   const { tournament, commit } = useTournament();
 
   const message = (id: string, values?: Record<string, string | number>) => formatMessage({ id }, values);
-  const confirmation = (key: 'draw' | 'reset' | 'clear') => ({
+  const confirmation = (key: 'draw' | 'reset' | 'clear' | 'format') => ({
     title: message(`confirm.${key}.title`),
     message: message(`confirm.${key}.message`),
     confirmText: message(`confirm.${key}.action`)
@@ -69,12 +70,21 @@ export default function useTournamentActions() {
 
   const draw = async () => {
     if (hasAnyScore(tournament) && !(await confirm(confirmation('draw')))) return;
-    await commit(({ playerNames }) => newDraw(playerNames), { discardEdits: true });
+    await commit(({ playerNames, config }) => newDraw(playerNames, config.groupCount), { discardEdits: true });
   };
 
   const resetNames = async () => {
     if (!(await confirm(confirmation('reset')))) return;
-    await commit(() => newDraw([...DEFAULT_PLAYER_NAMES]), { discardEdits: true });
+    await commit(({ config }) => newDraw([...DEFAULT_PLAYER_NAMES], config.groupCount), { discardEdits: true });
+  };
+
+  /** Returns true when the new format is stored. */
+  const saveFormat = async (config: TournamentConfig) => {
+    const erases = 'knockoutScores' in formatPatch(tournament, config) && hasAnyScore(tournament);
+    if (erases && !(await confirm(confirmation('format')))) return false;
+    const saved = await commit((current) => formatPatch(current, config), { discardEdits: true });
+    if (saved) toast(message('format.saved'));
+    return saved;
   };
 
   const clearScores = async () => {
@@ -83,5 +93,5 @@ export default function useTournamentActions() {
     if (saved) toast(message('scores.cleared'));
   };
 
-  return { addPlayer, renamePlayer, removePlayer, draw, resetNames, clearScores };
+  return { addPlayer, renamePlayer, removePlayer, draw, resetNames, clearScores, saveFormat };
 }

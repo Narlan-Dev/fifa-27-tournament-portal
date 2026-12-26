@@ -9,6 +9,7 @@ import useTournament from 'hooks/useTournament';
 import useTournamentActions from 'hooks/useTournamentActions';
 import { formatDateTime } from 'utils/format';
 import { richText } from 'utils/rich-text';
+import FormatForm from './FormatForm';
 import PasswordForm from './PasswordForm';
 import PixSettingsForm from './PixSettingsForm';
 import RegistrationsPanel from './RegistrationsPanel';
@@ -96,6 +97,11 @@ export default function OrganizerDrawer({ open, onClose }: { open: boolean; onCl
           <Hint id="drawer.registrations.hint" />
           <RegistrationsPanel />
           <PixSettingsForm />
+        </DrawerSection>
+
+        <DrawerSection icon="bracket" title="drawer.format.title">
+          <Hint id="drawer.format.hint" />
+          <FormatForm />
         </DrawerSection>
 
         <DrawerSection icon="share" title="drawer.share.title">

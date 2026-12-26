@@ -1,25 +1,30 @@
 import { ReactNode } from 'react';
 
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import { Icon } from 'assets/icons';
 import { ChampionTrophy } from 'assets/icons/illustrations';
 import CountUp from 'components/CountUp';
 import SectionHeader from 'components/SectionHeader';
-import { PRIZE_SHARES } from 'constants/prizes';
 import useTournament from 'hooks/useTournament';
 import { formatMoney } from 'utils/format';
 import { richText } from 'utils/rich-text';
 
-export default function PrizesSection() {
-  const { prizes } = useTournament();
+const STEPS: [string, string, ReactNode][] = [
+  ['first', 'champion', <ChampionTrophy />],
+  ['second', 'runnerUp', <Icon name="medal" className="podium-icon" />],
+  ['third', 'third', <Icon name="medal" className="podium-icon" />],
+  ['fourth', 'fourth', <Icon name="star" className="podium-icon" />]
+];
 
-  const podium: [string, keyof typeof PRIZE_SHARES, ReactNode][] = [
-    ['first', 'champion', <ChampionTrophy />],
-    ['second', 'runnerUp', <Icon name="medal" className="podium-icon" />],
-    ['third', 'third', <Icon name="medal" className="podium-icon" />],
-    ['fourth', 'fourth', <Icon name="star" className="podium-icon" />]
-  ];
+export default function PrizesSection() {
+  const { formatList, formatMessage } = useIntl();
+  const { tournament, prizes } = useTournament();
+  const steps = STEPS.slice(0, prizes.places.length);
+  const split = formatList(
+    steps.map(([, place], index) => formatMessage({ id: `prizes.share.${place}` }, { share: tournament.config.prizeShares[index] })),
+    { type: 'conjunction' }
+  ) as string;
 
   return (
     <section className="section" id="prizes">
@@ -27,21 +32,19 @@ export default function PrizesSection() {
         number="03"
         eyebrow={<FormattedMessage id="prizes.eyebrow" />}
         title={<FormattedMessage id="prizes.title" />}
-        description={
-          <FormattedMessage id="prizes.description" values={{ ...richText, ...PRIZE_SHARES, total: formatMoney(prizes.total) }} />
-        }
+        description={<FormattedMessage id="prizes.description" values={{ ...richText, split, total: formatMoney(prizes.total) }} />}
       />
 
       <div className="prize-panel">
-        <div className="podium">
-          {podium.map(([step, place, icon], index) => (
+        <div className={`podium podium--${steps.length}`}>
+          {steps.map(([step, place, icon], index) => (
             <div className={`podium-step ${step}`} key={place}>
               <span className="podium-place" aria-hidden="true">
                 {index + 1}
               </span>
               {icon}
               <div className="podium-value">
-                <CountUp value={prizes[place]} format={formatMoney} />
+                <CountUp value={prizes.places[index]} format={formatMoney} />
               </div>
               <div className="podium-label">
                 <FormattedMessage id={`prizes.${place}`} />

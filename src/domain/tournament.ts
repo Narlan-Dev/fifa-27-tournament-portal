@@ -1,7 +1,8 @@
-import { DEFAULT_PLAYER_NAMES, GROUP_LETTERS, KNOCKOUT_MATCH_IDS } from 'constants/tournament';
+import { DEFAULT_PLAYER_NAMES, GROUP_LETTERS } from 'constants/tournament';
+import { normalizeConfig } from './format';
 import { parseScore } from './score';
 
-import { GroupLetter, MatchId, Tournament, TournamentPatch, TournamentSnapshot } from 'types/tournament';
+import { GroupLetter, Tournament, TournamentPatch, TournamentSnapshot } from 'types/tournament';
 
 type Node = Record<string, unknown>;
 
@@ -19,8 +20,6 @@ function toList(value: unknown): string[] {
 const byGroup = <T>(build: (letter: GroupLetter) => T) =>
   Object.fromEntries(GROUP_LETTERS.map((letter) => [letter, build(letter)])) as Record<GroupLetter, T>;
 
-const byMatch = <T>(build: (id: MatchId) => T) => Object.fromEntries(KNOCKOUT_MATCH_IDS.map((id) => [id, build(id)])) as Record<MatchId, T>;
-
 /** Turns whatever is stored (or nothing) into a complete, well-typed snapshot. */
 export function normalizeTournament(raw: unknown): TournamentSnapshot {
   const node: Node = isNode(raw) ? raw : {};
@@ -30,10 +29,11 @@ export function normalizeTournament(raw: unknown): TournamentSnapshot {
   const names = toList(node.playerNames).map((name, index) => name.trim() || `Jogador ${index + 1}`);
 
   return {
+    config: normalizeConfig(node.config),
     playerNames: names.length ? names : [...DEFAULT_PLAYER_NAMES],
     groups: byGroup((letter) => toList(groups[letter]).filter(Boolean)),
     groupScores: byGroup((letter) => toList(groupScores[letter])),
-    knockoutScores: byMatch((id) => text(knockoutScores[id])),
+    knockoutScores: Object.fromEntries(Object.entries(knockoutScores).map(([id, score]) => [id, text(score)])),
     updatedAt: typeof node.updatedAt === 'number' ? node.updatedAt : null
   };
 }
@@ -55,7 +55,7 @@ export function applyPatch(snapshot: TournamentSnapshot, patch: TournamentPatch)
 
 export const hasAnyScore = ({ groupScores, knockoutScores }: Tournament) =>
   GROUP_LETTERS.some((letter) => groupScores[letter].some((score) => parseScore(score))) ||
-  KNOCKOUT_MATCH_IDS.some((id) => parseScore(knockoutScores[id]));
+  Object.values(knockoutScores).some((score) => parseScore(score));
 
 export const hasDraw = ({ groups }: Tournament) => GROUP_LETTERS.some((letter) => groups[letter].length > 0);
 

@@ -5,7 +5,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { Icon, IconName } from 'assets/icons';
 import CountUp from 'components/CountUp';
 import { ENTRY_FEE_CENTS } from 'constants/prizes';
-import { ADVANCING_PER_GROUP, GROUP_LETTERS } from 'constants/tournament';
+import { qualifierCount } from 'domain/format';
 import useTournament from 'hooks/useTournament';
 import { formatMoney } from 'utils/format';
 
@@ -41,8 +41,8 @@ export default function StatsBar() {
         label="stats.entryFee"
         hint="stats.perPlayer"
       />
-      <Stat icon="grid" value={<CountUp value={GROUP_LETTERS.length} />} label="stats.groups" />
-      <Stat icon="bracket" value={<CountUp value={GROUP_LETTERS.length * ADVANCING_PER_GROUP} />} label="stats.knockoutSpots" />
+      <Stat icon="grid" value={<CountUp value={tournament.config.groupCount} />} label="stats.groups" />
+      <Stat icon="bracket" value={<CountUp value={qualifierCount(tournament.config)} />} label="stats.knockoutSpots" />
     </div>
   );
 }

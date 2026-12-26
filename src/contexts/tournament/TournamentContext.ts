@@ -1,13 +1,15 @@
 import { createContext } from 'react';
 
-import type { ResolvedMatch } from 'domain/bracket';
+import type { Bracket, Placings, ResolvedMatch } from 'domain/bracket';
 import type { Prizes } from 'domain/prizes';
 import type { StreamStatus } from 'framework/rest/client/stream';
 import type { MatchId, SaveStatus, Tournament, TournamentPatch, TournamentSnapshot, GroupLetter } from 'types/tournament';
 
 export interface TournamentContextValue {
   tournament: TournamentSnapshot;
+  bracket: Bracket;
   matches: Record<MatchId, ResolvedMatch>;
+  placings: Placings;
   prizes: Prizes;
   canEdit: boolean;
   isError: boolean;

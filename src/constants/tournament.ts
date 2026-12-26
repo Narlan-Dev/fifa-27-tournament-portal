@@ -1,6 +1,4 @@
-export const GROUP_LETTERS = ['A', 'B', 'C', 'D'] as const;
-
-export const KNOCKOUT_MATCH_IDS = ['q1', 'q2', 'q3', 'q4', 's1', 's2', 'uf', 'l1', 'l2', 'l3', 'l4', 'l5', 'lf', 'final'] as const;
+export const GROUP_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as const;
 
 export const DEFAULT_PLAYER_NAMES = [
   'Thales',
@@ -24,5 +22,12 @@ export const MAX_PLAYERS = 64;
 export const MAX_NAME_LENGTH = 40;
 export const MAX_SCORE_LENGTH = 12;
 
-/** Players per group that advance to the knockout stage. */
-export const ADVANCING_PER_GROUP = 2;
+// Limits of the format the organizer chooses (database.rules.json enforces the same ones).
+export const MAX_GROUPS = GROUP_LETTERS.length;
+export const MAX_ADVANCING = 8;
+export const MIN_QUALIFIERS = 4;
+export const MAX_QUALIFIERS = 16;
+/** A group stores at most 20 scores, one per player. */
+export const MAX_GROUP_SIZE = 20;
+/** Only four places are decided by the bracket. */
+export const MAX_PRIZE_PLACES = 4;

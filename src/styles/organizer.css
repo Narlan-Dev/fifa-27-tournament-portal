@@ -45,6 +45,10 @@
 .drawer-form label, .modal-form label { display: flex; flex-direction: column; gap: 4px; font-family: var(--font-label); font-weight: 700; font-size: .7rem; line-height: 1.1; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .drawer-form input, .modal-form input { width: 100%; padding: 10px 11px; border: 1.5px solid var(--line-strong); border-radius: 10px; background: var(--card); color: var(--ink); font-family: var(--font-body); font-weight: 600; font-size: .86rem; line-height: 1.2; letter-spacing: 0; text-transform: none; }
 .drawer-form input:focus, .modal-form input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(194, 244, 91, .7); }
+.drawer-form select { width: 100%; padding: 10px 11px; border: 1.5px solid var(--line-strong); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; }
+.drawer-form select:focus-visible { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(194, 244, 91, .7); }
+.format-shares { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; }
+.format-summary { margin: 0; font-size: .76rem; font-weight: 700; line-height: 1.5; color: var(--ink); }
 .drawer-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .drawer-form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .btn-sm { padding: 9px 13px; font-size: .78rem; }

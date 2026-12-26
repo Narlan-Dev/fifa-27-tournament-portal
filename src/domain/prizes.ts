@@ -1,18 +1,15 @@
-import { ENTRY_FEE_CENTS, PRIZE_SHARES } from 'constants/prizes';
+import { ENTRY_FEE_CENTS } from 'constants/prizes';
 
 export interface Prizes {
-  champion: number;
-  runnerUp: number;
-  third: number;
-  fourth: number;
+  /** Champion first; only the paid places. */
+  places: number[];
   total: number;
 }
 
-/** All values in cents. Fourth place takes what is left so the parts always add up to the total. */
-export function computePrizes(playerCount: number): Prizes {
+/** All values in cents. The last paid place takes what is left so the parts always add up to the total. */
+export function computePrizes(playerCount: number, shares: readonly number[]): Prizes {
   const total = playerCount * ENTRY_FEE_CENTS;
-  const champion = Math.round((total * PRIZE_SHARES.champion) / 100);
-  const runnerUp = Math.round((total * PRIZE_SHARES.runnerUp) / 100);
-  const third = Math.round((total * PRIZE_SHARES.third) / 100);
-  return { champion, runnerUp, third, fourth: total - champion - runnerUp - third, total };
+  const places = shares.map((share) => Math.round((total * share) / 100));
+  places[places.length - 1] = total - places.slice(0, -1).reduce((sum, value) => sum + value, 0);
+  return { places, total };
 }

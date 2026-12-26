@@ -1,9 +1,20 @@
-import { GROUP_LETTERS, KNOCKOUT_MATCH_IDS } from 'constants/tournament';
+import { GROUP_LETTERS } from 'constants/tournament';
 
 export type GroupLetter = (typeof GROUP_LETTERS)[number];
-export type MatchId = (typeof KNOCKOUT_MATCH_IDS)[number];
+/** o1…, q1…, s1, s2, uf, l1…, lf, third, final: which ones exist depends on the format. */
+export type MatchId = string;
+
+export interface TournamentConfig {
+  groupCount: number;
+  /** Players per group that go on to the knockout. */
+  advancing: number;
+  format: 'double' | 'single';
+  /** Percent of the total per place, champion first. */
+  prizeShares: number[];
+}
 
 export interface Tournament {
+  config: TournamentConfig;
   playerNames: string[];
   groups: Record<GroupLetter, string[]>;
   groupScores: Record<GroupLetter, string[]>;

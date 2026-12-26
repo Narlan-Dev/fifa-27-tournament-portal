@@ -2,25 +2,27 @@ import { useCallback } from 'react';
 
 import { useIntl } from 'react-intl';
 
-import { MATCH_CODES } from 'constants/matches';
-import { BRACKET, ResolvedMatch, Slot } from 'domain/bracket';
-
-import { MatchId } from 'types/tournament';
+import { BracketMatch, ResolvedMatch, Slot } from 'domain/bracket';
+import useTournament from './useTournament';
 
 /** Name shown on each side of a match: the player, or where the player will come from. */
 export default function useSlotLabels() {
   const { formatMessage } = useIntl();
+  const { bracket } = useTournament();
 
   return useCallback(
-    (id: MatchId, match: ResolvedMatch): [string, string] => {
+    (match: BracketMatch, result: ResolvedMatch): [string, string] => {
       const describe = (slot: Slot) => {
         if (slot.kind === 'group') return formatMessage({ id: 'slot.group' }, { position: slot.position + 1, group: slot.group });
-        if (id === 'final') return formatMessage({ id: slot.match === 'uf' ? 'slot.upperChampion' : 'slot.lowerChampion' });
-        return formatMessage({ id: `slot.${slot.kind}` }, { match: MATCH_CODES[slot.match] });
+        if (slot.kind === 'seed') return formatMessage({ id: 'slot.seed' }, { position: slot.seed + 1 });
+        if (match.id === 'final' && bracket.format === 'double')
+          return formatMessage({ id: slot.match === 'uf' ? 'slot.upperChampion' : 'slot.lowerChampion' });
+        const code = bracket.matches.find((other) => other.id === slot.match)?.code ?? slot.match;
+        return formatMessage({ id: `slot.${slot.kind}` }, { match: code });
       };
-      const [home, away] = BRACKET[id];
-      return [match.home ?? describe(home), match.away ?? describe(away)];
+      const [home, away] = match.slots;
+      return [result.home ?? describe(home), result.away ?? describe(away)];
     },
-    [formatMessage]
+    [formatMessage, bracket]
   );
 }

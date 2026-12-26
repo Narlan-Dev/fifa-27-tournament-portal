@@ -5,27 +5,25 @@ import { useIntl } from 'react-intl';
 import { Icon, IconName } from 'assets/icons';
 import Confetti from 'components/Confetti';
 import ScoreInput from 'components/ScoreInput';
-import { MATCH_CODES } from 'constants/matches';
+import { BracketMatch } from 'domain/bracket';
 import useSlotLabels from 'hooks/useSlotLabels';
 import useTournament from 'hooks/useTournament';
 import { formatMoney } from 'utils/format';
 
-import { MatchId } from 'types/tournament';
-
 interface MatchCardProps {
-  id: MatchId;
-  className: string;
+  match: BracketMatch;
+  className?: string;
   icon?: IconName;
   badge?: ReactNode;
 }
 
-export default function MatchCard({ id, className, icon, badge }: MatchCardProps) {
+export default function MatchCard({ match, className = '', icon, badge }: MatchCardProps) {
   const { formatMessage } = useIntl();
   const slotLabels = useSlotLabels();
   const { tournament, matches, canEdit, setKnockoutScore } = useTournament();
-  const match = matches[id];
-  const [home, away] = slotLabels(id, match);
-  const title = formatMessage({ id: `match.${id}` });
+  const result = matches[match.id];
+  const [home, away] = slotLabels(match, result);
+  const title = formatMessage({ id: match.title.id }, { number: match.title.number });
 
   return (
     <div className={`match ${className}`}>
@@ -34,7 +32,7 @@ export default function MatchCard({ id, className, icon, badge }: MatchCardProps
           {icon && <Icon name={icon} />}
           {title}
         </h4>
-        <span className="match-badge">{badge ?? MATCH_CODES[id]}</span>
+        <span className="match-badge">{badge ?? match.code}</span>
       </div>
       <div className="matchup">
         <span className="side">{home}</span>
@@ -43,36 +41,37 @@ export default function MatchCard({ id, className, icon, badge }: MatchCardProps
       </div>
       <div className="match-score">
         <ScoreInput
-          value={tournament.knockoutScores[id]}
+          value={tournament.knockoutScores[match.id] ?? ''}
           readOnly={!canEdit}
           label={formatMessage({ id: 'score.label' }, { match: title })}
-          onChange={(value) => setKnockoutScore(id, value)}
+          onChange={(value) => setKnockoutScore(match.id, value)}
         />
       </div>
       <div className="match-result" aria-live="polite">
         {/* Keyed by the winner, so a new result pops in. */}
-        <span key={match.winner ?? ''} className={match.winner ? 'result-new' : undefined}>
-          <MatchResult id={id} />
+        <span key={result.winner ?? ''} className={result.winner ? 'result-new' : undefined}>
+          <MatchResult match={match} />
         </span>
       </div>
-      {id === 'final' && match.winner && <Confetti key={match.winner} />}
+      {match.id === 'final' && result.winner && <Confetti key={result.winner} />}
     </div>
   );
 }
 
-function MatchResult({ id }: { id: MatchId }) {
+function MatchResult({ match }: { match: BracketMatch }) {
   const { formatMessage } = useIntl();
-  const { matches, prizes } = useTournament();
-  const { winner, isDraw } = matches[id];
+  const { bracket, matches, prizes } = useTournament();
+  const { winner, isDraw } = matches[match.id];
 
-  if (id === 'final') {
-    const values = { name: winner ?? '', prize: formatMoney(prizes.champion) };
+  if (match.id === 'final') {
+    const values = { name: winner ?? '', prize: formatMoney(prizes.places[0]) };
     if (isDraw) return formatMessage({ id: 'result.championDraw' });
     return formatMessage({ id: winner ? 'result.champion' : 'result.championPending' }, values);
   }
 
   if (isDraw) return formatMessage({ id: 'result.draw' });
-  const toFinal = id === 'uf' || id === 'lf';
-  if (winner) return formatMessage({ id: toFinal ? 'result.winnerToFinal' : 'result.winner' }, { name: winner });
-  return formatMessage({ id: toFinal ? 'result.pendingToFinal' : 'result.pending' });
+  const toFinal = bracket.final.slots.some((slot) => slot.kind === 'winner' && slot.match === match.id);
+  const stage = !toFinal ? 'other' : bracket.format === 'double' ? 'grandFinal' : 'final';
+  if (winner) return formatMessage({ id: toFinal ? 'result.winnerToFinal' : 'result.winner' }, { name: winner, stage });
+  return formatMessage({ id: toFinal ? 'result.pendingToFinal' : 'result.pending' }, { stage });
 }

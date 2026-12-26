@@ -82,7 +82,7 @@
   .standings td { padding: 1.4pt 3pt; }
   .advance-note { gap: 3pt; margin-top: 2.5pt; font-size: 5.5pt; }
   .advance-dot { width: 4pt; height: 4pt; }
-  .standings tbody tr:nth-child(-n+2) td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .standings tbody tr.is-advancing td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
   /* ---------- bracket ---------- */
   .bracket-board { padding: 5pt 7pt; border: 1.5px solid #0A3A2C; border-radius: 9pt; background: #fff !important; color: #0A3A2C; }
@@ -99,27 +99,30 @@
   .bracket-block--lower .bracket-block-tag { background: #fff !important; color: #0A3A2C !important; box-shadow: inset 0 0 0 1pt #0A3A2C; }
   .bracket-block-head h3 { font-size: 8pt; color: #0A3A2C; }
   .bracket-block-meta { margin-left: auto; font-size: 5.3pt; color: #426154; }
-  .upper-grid { display: grid; grid-template-columns: minmax(0, 1fr) 14pt minmax(0, 1fr) 14pt minmax(0, 1.04fr); grid-template-rows: auto repeat(4, auto); row-gap: 2pt; align-items: stretch; }
-  .lower-grid { display: grid; grid-template-columns: minmax(0, 1fr) 12pt minmax(0, 1fr) 12pt minmax(0, 1fr) 12pt minmax(0, 1.04fr); grid-template-rows: auto repeat(2, auto); row-gap: 2pt; align-items: stretch; }
-  .bracket-label { margin-top: 0; padding: 0 1pt .5pt; font-size: 5.4pt; color: #0A3A2C; }
+  .bracket-rounds { flex-direction: row; gap: 0; overflow: visible; }
+  .bracket-round { min-width: 0; }
+  .bracket-cells { gap: 0; }
+  .bracket-cell { padding: 1pt 0; }
+  .bracket-joints { display: flex; flex: 0 0 12pt; }
+  .bracket-joints::before { height: 8pt; }
+  .third-place { margin-top: 4pt; max-width: 260pt; }
+  .bracket-label { margin-top: 0; height: 8pt; padding: 0 1pt .5pt; font-size: 5.4pt; color: #0A3A2C; }
   .bracket-label span { font-size: 4.6pt; color: #426154; }
   .bracket-connector { display: block; color: #0A3A2C; opacity: .6; }
-  .upper-grid .match, .lower-grid .match { width: auto; align-self: stretch; padding: 2.5pt 4pt; border: 1px solid #0A3A2C; border-radius: 5pt; background: #fff; }
-  .upper-grid .slot-s1, .upper-grid .slot-s2, .upper-grid .slot-uf,
-  .lower-grid .slot-l5, .lower-grid .slot-lf { align-self: center; }
+  .bracket-rounds .match { width: auto; align-self: stretch; padding: 2.5pt 4pt; border: 1px solid #0A3A2C; border-radius: 5pt; background: #fff; }
   .match-head { margin-bottom: 1.5pt; }
   .match h4 { gap: 2.5pt; font-size: 4.8pt; color: #426154; }
   .match h4 .icon { width: 7pt; height: 7pt; }
   .match-badge { padding: .5pt 2.5pt; border-color: #8FA69A; font-size: 4.5pt; }
   .matchup { gap: 2.5pt; margin-bottom: 1.5pt; }
   .side { font-size: 5.8pt; }
-  .lower-grid .side { font-size: 5.4pt; }
+  .bracket-block--lower .side { font-size: 5.4pt; }
   .vs { width: 8pt; height: 8pt; font-size: 4pt; background: #0A3A2C !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .match-score { margin-bottom: 1.5pt; }
   .match-score input { width: 32pt; height: 9pt; border: 1px solid #8FA69A; border-radius: 2.5pt; font-size: 5.8pt; }
   .match-result { padding-top: 1.2pt; font-size: 4.7pt; }
   .match--uf, .match--lf { border-color: #0A3A2C; }
-  .upper-grid .match--uf { background: #F4FAE4 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .bracket-rounds .match--uf { background: #F4FAE4 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .match--uf .match-badge, .match--lf .match-badge { border-color: #0A3A2C; background: #0A3A2C !important; color: #C2F45B !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .grand-final { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 10pt; align-items: center; margin-top: 5pt; padding-top: 4pt; border-top: 1px solid #0A3A2C; }
   .grand-kicker { margin-bottom: 2pt; padding: 1pt 4.5pt; background: #C2F45B !important; color: #0A3A2C; font-size: 4.8pt; box-shadow: inset 0 0 0 1pt #0A3A2C; -webkit-print-color-adjust: exact; print-color-adjust: exact; }

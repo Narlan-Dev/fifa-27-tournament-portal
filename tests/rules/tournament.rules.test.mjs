@@ -75,6 +75,23 @@ describe('write', () => {
     );
   });
 
+  it('the organizer saves a format, with more groups and a bigger bracket', async () => {
+    const config = { groupCount: 8, advancing: 2, format: 'single', prizeShares: [70, 30] };
+    await assertSucceeds(update(asAdmin(), { config, 'groups/H': ['Ana'], 'groupScores/H/0': '1-0' }));
+    await assertSucceeds(update(asAdmin(), { 'knockoutScores/o8': '1-0', 'knockoutScores/l13': '1-0', 'knockoutScores/third': '1-0' }));
+  });
+
+  it('refuses a format or a match that does not exist', async () => {
+    const config = { groupCount: 2, advancing: 2, format: 'double', prizeShares: [100] };
+    for (const wrong of [{ groupCount: 9 }, { advancing: 0 }, { format: 'swiss' }, { prizeShares: [0] }, { extra: true }]) {
+      await assertFails(update(asAdmin(), { config: { ...config, ...wrong } }));
+    }
+    await assertFails(update(asAdmin(), { config: { groupCount: 2 } }));
+    await assertFails(update(asAdmin(), { 'groups/I': ['Ana'] }));
+    await assertFails(update(asAdmin(), { 'knockoutScores/l14': '1-0' }));
+    await assertFails(update(asUser(), { config }));
+  });
+
   it('the organizer creates the tournament from nothing', async () => {
     await env.withSecurityRulesDisabled((context) => context.database().ref(NODE).remove());
     await assertSucceeds(update(asAdmin(), { playerNames: ['Ana', 'Bia'] }));
@@ -85,7 +102,7 @@ describe('write', () => {
     await assertFails(asAdmin().ref(NODE).update({ 'knockoutScores/q1': '1-0', updatedAt: 1 }));
     await assertFails(update(asAdmin(), { 'knockoutScores/q9': '1-0' }));
     await assertFails(update(asAdmin(), { 'knockoutScores/q1': 'x'.repeat(13) }));
-    await assertFails(update(asAdmin(), { 'groupScores/E/0': '1-0' }));
+    await assertFails(update(asAdmin(), { 'groupScores/I/0': '1-0' }));
     await assertFails(update(asAdmin(), { 'playerNames/64': 'Zed' }));
     await assertFails(update(asAdmin(), { 'playerNames/0': 'n'.repeat(41) }));
     await assertFails(update(asAdmin(), { extra: true }));

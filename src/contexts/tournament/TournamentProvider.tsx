@@ -77,8 +77,11 @@ export default function TournamentProvider({ children }: { children: ReactNode }
   }, [queue, hasPending]);
 
   const tournament = useMemo(() => applyPatch(query.data ?? EMPTY, edits.pending), [query.data, edits.pending]);
-  const matches = useMemo(() => resolveBracket(tournament), [tournament]);
-  const prizes = useMemo(() => computePrizes(tournament.playerNames.length), [tournament.playerNames.length]);
+  const { bracket, matches, placings } = useMemo(() => resolveBracket(tournament), [tournament]);
+  const prizes = useMemo(
+    () => computePrizes(tournament.playerNames.length, tournament.config.prizeShares),
+    [tournament.playerNames.length, tournament.config.prizeShares]
+  );
   // Editing before the first load would overwrite stored data with the defaults.
   const canEdit = isAdmin && query.data !== undefined;
 
@@ -107,7 +110,9 @@ export default function TournamentProvider({ children }: { children: ReactNode }
   const value = useMemo(
     () => ({
       tournament,
+      bracket,
       matches,
+      placings,
       prizes,
       canEdit,
       isError: query.isError && query.data === undefined,
@@ -122,7 +127,7 @@ export default function TournamentProvider({ children }: { children: ReactNode }
       },
       commit
     }),
-    [tournament, matches, prizes, canEdit, query, liveStatus, edits.status, queue, commit]
+    [tournament, bracket, matches, placings, prizes, canEdit, query, liveStatus, edits.status, queue, commit]
   );
 
   return <TournamentContext.Provider value={value}>{children}</TournamentContext.Provider>;
